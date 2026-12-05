@@ -40,7 +40,7 @@
           "component": "multiselect",
           "name": "classes",
           "label": "Style",
-          "description": "Dark: chữ trắng cho ảnh nền tối",
+          "description": "Dark: white text for dark background images",
           "options": [
             {
               "name": "Dark",

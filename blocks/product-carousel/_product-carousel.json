@@ -55,7 +55,7 @@
           "value": "",
           "label": "Details",
           "valueType": "string",
-          "description": "Mỗi dòng một đoạn: tên sản phẩm; Badge:, Mã:, Đánh giá: 4.5 (145), Giảm:, Giá:, Giá cũ:, Thành viên:, Trả góp:; link thường = Tìm hiểu thêm; link in đậm = Mua ngay"
+          "description": "One paragraph per line: product name; Badge:, Model:, Rating: 4.5 (145), Discount:, Price:, Old price:, Member price:, Installment:; plain link = Learn more; bold link = Buy now"
         }
       ]
     }

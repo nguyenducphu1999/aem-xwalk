@@ -1,4 +1,4 @@
-/* THAY THẾ toàn bộ styles/styles.css bằng file này */
+/* Global styles */
 
 :root {
   /* colors */
@@ -9,12 +9,12 @@
   --muted-color: #6b6b6b;
   --border-color: #e5e5e5;
   --brand-color: #a50034;
-  --cta-color: #ea1917; /* màu nút Mua ngay, nhãn giảm giá */
+  --cta-color: #ea1917; /* Buy now button and discount badge color */
   --brand-dark: #82002a;
   --link-color: var(--brand-color);
   --link-hover-color: var(--brand-dark);
 
-  /* fonts (roboto được khai báo sẵn trong styles/fonts.css của boilerplate) */
+  /* fonts (roboto is already declared in the boilerplate's styles/fonts.css) */
   --body-font-family: roboto, roboto-fallback, sans-serif;
   --heading-font-family: var(--body-font-family);
 
@@ -36,7 +36,7 @@
   --layout-max-width: 1440px;
   --gutter: 16px;
 
-  /* độ bo góc: nhỏ / vừa / lớn */
+  /* corner radius: small / medium / large */
   --radius-s: 12px;
   --radius-m: 24px;
   --radius-l: 28px;
@@ -204,12 +204,12 @@ main > .section > div {
   padding: 0 var(--gutter);
 }
 
-/* section đầu trang chứa carousel: chừa một khoảng nhỏ phía trên cho thẻ bo tròn */
+/* first section holding the carousel: leave a small gap above for the rounded card */
 main > .section:has(> .carousel-wrapper) {
   padding-top: 16px;
 }
 
-/* ảnh trong nội dung thường cũng bo góc */
+/* images in default content are rounded too */
 main .default-content-wrapper img {
   border-radius: var(--radius-m);
 }
@@ -233,7 +233,7 @@ main > .section.full-width > div {
   padding: 0;
 }
 
-/* tiêu đề section: h2 ở đầu section được căn giữa kiểu trang chủ LG */
+/* section title: an h2 at the start of a section is centered like the LG homepage */
 main > .section .default-content-wrapper > h2 {
   margin-top: 0;
   text-align: center;

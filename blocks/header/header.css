@@ -1,4 +1,4 @@
-/* LG-style header v3: mega menu, nội dung nhập từ block "Header Menu" trong trang /nav */
+/* LG-style header v3: mega menu, content authored in the "Header Menu" block on the /nav page */
 
 header {
   --nav-ink: #1d1d1f;
@@ -34,7 +34,7 @@ header nav p {
   margin: 0;
 }
 
-/* ---------- thanh thông báo ---------- */
+/* ---------- announcement bar ---------- */
 header .nav-announce {
   position: relative;
   display: flex;
@@ -89,6 +89,10 @@ header .nav-announce button {
   cursor: pointer;
 }
 
+header .is-external svg {
+  flex: none;
+}
+
 header .nav-announce button svg {
   width: 16px;
   height: 16px;
@@ -98,7 +102,7 @@ header .nav-announce button:hover {
   background: rgb(255 255 255 / 18%);
 }
 
-/* ---------- thanh điều hướng (mobile first) ---------- */
+/* ---------- navigation bar (mobile first) ---------- */
 header .nav-bar {
   position: relative;
   box-sizing: border-box;
@@ -143,8 +147,16 @@ header .nav-hamburger-icon::before { top: -7px; }
 header .nav-hamburger-icon::after { top: 7px; }
 
 header nav[aria-expanded='true'] .nav-hamburger-icon { background: transparent; }
-header nav[aria-expanded='true'] .nav-hamburger-icon::before { top: 0; transform: rotate(45deg); }
-header nav[aria-expanded='true'] .nav-hamburger-icon::after { top: 0; transform: rotate(-45deg); }
+
+header nav[aria-expanded='true'] .nav-hamburger-icon::before {
+  top: 0;
+  transform: rotate(45deg);
+}
+
+header nav[aria-expanded='true'] .nav-hamburger-icon::after {
+  top: 0;
+  transform: rotate(-45deg);
+}
 
 header .nav-brand {
   grid-area: brand;
@@ -194,7 +206,7 @@ header .nav-tool-label {
   clip-path: inset(50%);
 }
 
-/* menu và link phụ: ẩn trên mobile cho tới khi mở */
+/* menu and utility links: hidden on mobile until opened */
 header .nav-menu,
 header .nav-utility {
   display: none;
@@ -309,10 +321,6 @@ header .nav-badge {
   letter-spacing: 0.02em;
 }
 
-header .is-external svg {
-  flex: none;
-}
-
 header .nav-promos {
   display: grid;
   gap: 12px;
@@ -409,10 +417,6 @@ header .nav-promo-media img {
     gap: 4px;
   }
 
-  header .nav-utility a:hover {
-    text-decoration: underline;
-  }
-
   header .nav-menu > li {
     border: 0;
   }
@@ -427,20 +431,24 @@ header .nav-promo-media img {
     white-space: nowrap;
   }
 
+  header .nav-utility a:hover {
+    text-decoration: underline;
+  }
+
   header .nav-drop > a::after {
     display: none;
   }
 
   header .nav-menu > li > a:hover,
-  header .nav-drop[aria-expanded='true'] > a {
+  header .nav-menu > .nav-drop[aria-expanded='true'] > a {
     color: var(--nav-ink);
   }
 
-  header .nav-drop[aria-expanded='true'] > a {
+  header .nav-menu > .nav-drop[aria-expanded='true'] > a {
     font-weight: 700;
   }
 
-  header .nav-drop[aria-expanded='true'] > a::before {
+  header .nav-menu > .nav-drop[aria-expanded='true'] > a::before {
     position: absolute;
     right: 0;
     bottom: 8px;
@@ -454,8 +462,8 @@ header .nav-promo-media img {
     gap: 12px;
   }
 
-  /* ô tìm kiếm dạng viên thuốc */
-  header .nav-tool-icon[aria-label*='ìm' i] {
+  /* pill-shaped search box */
+  header .nav-tool-icon.nav-tool-search {
     justify-content: start;
     grid-auto-flow: column;
     gap: 10px;
@@ -466,12 +474,12 @@ header .nav-promo-media img {
     font-size: var(--body-font-size-s);
   }
 
-  header .nav-tool-icon[aria-label*='ìm' i] svg {
+  header .nav-tool-icon.nav-tool-search svg {
     width: 20px;
     height: 20px;
   }
 
-  header .nav-tool-icon[aria-label*='ìm' i] .nav-tool-label {
+  header .nav-tool-icon.nav-tool-search .nav-tool-label {
     position: static;
     width: auto;
     height: auto;

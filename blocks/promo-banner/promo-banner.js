@@ -2,9 +2,9 @@ import { createOptimizedPicture } from '../../scripts/aem.js';
 import { moveInstrumentation } from '../../scripts/scripts.js';
 
 /**
- * Banner khuyến mãi. Mỗi dòng = 1 banner: [ảnh nền | nội dung]
- * 1 dòng = banner rộng; 2-3 dòng = lưới banner. Thêm class `dark` (section/block variant)
- * nếu ảnh nền tối và chữ cần màu trắng.
+ * Promo banners. Each row = 1 banner: [background image | content]
+ * 1 row = a wide banner; 2-3 rows = a banner grid. Add the `dark` class (section/block
+ * variant) if the background image is dark and the text needs to be white.
  * @param {Element} block
  */
 export default function decorate(block) {

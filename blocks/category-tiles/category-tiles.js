@@ -2,7 +2,7 @@ import { createOptimizedPicture } from '../../scripts/aem.js';
 import { moveInstrumentation } from '../../scripts/scripts.js';
 
 /**
- * Lưới icon danh mục. Mỗi dòng = 1 ô: [ảnh | tên danh mục có link]
+ * Category icon grid. Each row = 1 tile: [image | linked category name]
  * @param {Element} block
  */
 export default function decorate(block) {

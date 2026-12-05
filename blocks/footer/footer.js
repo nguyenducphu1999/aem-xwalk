@@ -8,7 +8,10 @@ const SOCIAL_ICONS = {
   instagram: `<svg ${SOCIAL_ATTR}><path d="M12 7.600A4.400 4.400 0 1 0 12 16.400 4.400 4.400 0 0 0 12 7.600zm0 7.200a2.800 2.800 0 1 1 0-5.600 2.800 2.800 0 0 1 0 5.600zM16.800 6.400a1 1 0 1 0 0 2 1 1 0 0 0 0-2zM12 3c-2.400 0-2.700 0-3.700.1-1 0-1.600.2-2.200.4-.7.300-1.200.6-1.700 1.100s-.8 1-1.100 1.700c-.2.600-.4 1.200-.4 2.200C2.800 9.500 2.800 9.800 2.800 12s0 2.600.1 3.700c0 1 .2 1.600.4 2.200.3.700.6 1.200 1.100 1.700s1 .8 1.700 1.100c.6.200 1.200.4 2.200.4 1 .1 1.300.1 3.700.1s2.700 0 3.700-.1c1 0 1.600-.2 2.200-.4.700-.3 1.200-.6 1.700-1.100s.8-1 1.100-1.700c.2-.6.400-1.200.4-2.200.1-1 .1-1.300.1-3.700s0-2.700-.1-3.700c0-1-.2-1.600-.4-2.200-.3-.7-.6-1.200-1.100-1.700s-1-.8-1.700-1.100c-.6-.2-1.200-.4-2.200-.4C14.700 3 14.400 3 12 3zm0 1.600c2.400 0 2.700 0 3.600.1.900 0 1.400.2 1.700.3.400.2.700.4 1 .7s.5.600.7 1c.1.300.3.800.3 1.700.1.900.1 1.200.1 3.600s0 2.700-.1 3.600c0 .9-.2 1.400-.3 1.700-.2.400-.4.700-.7 1s-.6.500-1 .7c-.3.100-.8.300-1.700.3-.9.100-1.200.1-3.600.1s-2.700 0-3.600-.1c-.9 0-1.400-.2-1.700-.3-.4-.2-.7-.4-1-.7s-.5-.6-.7-1c-.1-.3-.3-.8-.3-1.700-.1-.9-.1-1.200-.1-3.600s0-2.700.1-3.600c0-.9.2-1.400.3-1.700.2-.4.4-.7.7-1s.6-.5 1-.7c.3-.1.800-.3 1.700-.3.900-.1 1.200-.1 3.600-.1z"/></svg>`,
 };
 
-/** Link mạng xã hội -> nút tròn có icon (nhận diện theo tên hoặc đường dẫn); không nhận diện được thì lấy chữ cái đầu */
+/**
+ * Social links -> round icon buttons (matched by name or URL).
+ * Links that can't be matched show their first letter instead.
+ */
 function decorateSocial(footer) {
   footer.querySelectorAll('.footer-legal ul').forEach((ul) => {
     const links = [...ul.querySelectorAll(':scope > li > a')];
@@ -29,12 +32,12 @@ function decorateSocial(footer) {
 }
 
 /**
- * Nhận diện 2 phần của footer theo NỘI DUNG, không phụ thuộc vào đường kẻ ngang
+ * Identifies the 2 parts of the footer by CONTENT, not by horizontal rules
  * (section break) trong document /footer:
- *   - footer-links: danh sách có lồng nhau (tiêu đề cột -> các link)
- *   - footer-legal: mọi thứ còn lại (mạng xã hội, bản quyền, điều khoản)
+ *   - footer-links: the nested list (column heading -> links)
+ *   - footer-legal: everything else (social links, copyright, terms)
  * @param {Element} fragment
- * @returns {Element[]} các section đã dựng lại
+ * @returns {Element[]} the rebuilt sections
  */
 function buildSections(fragment) {
   const items = [...fragment.querySelectorAll('.default-content-wrapper')]
@@ -60,9 +63,9 @@ function buildSections(fragment) {
 }
 
 /**
- * Cấu trúc document /footer (chỉ cần đúng thứ tự):
- *  1. Danh sách 2 cấp: cấp 1 = tiêu đề cột, cấp 2 = các link
- *  2. Mạng xã hội (danh sách link), bản quyền, điều khoản
+ * Structure of the /footer document (only the order matters):
+ *  1. A 2-level list: level 1 = column headings, level 2 = links
+ *  2. Social links (a list of links), copyright, terms
  * @param {Element} block
  */
 export default async function decorate(block) {
@@ -76,7 +79,7 @@ export default async function decorate(block) {
 
   decorateSocial(footer);
 
-  // tiêu đề cột -> button (accordion trên mobile, tiêu đề tĩnh trên desktop)
+  // column heading -> button (accordion on mobile, static heading on desktop)
   footer.querySelectorAll('.footer-links .default-content-wrapper > ul > li').forEach((li) => {
     const sub = li.querySelector(':scope > ul');
     if (!sub) return;

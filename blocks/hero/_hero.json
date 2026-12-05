@@ -88,7 +88,7 @@
           "component": "multiselect",
           "name": "classes",
           "label": "Variant",
-          "description": "Centered: căn giữa nội dung. Compact: chiều cao thấp hơn",
+          "description": "Centered: center the content. Compact: reduced height",
           "options": [
             { "name": "Centered", "value": "centered" },
             { "name": "Compact", "value": "compact" }

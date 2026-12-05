@@ -1,7 +1,7 @@
 import { moveInstrumentation } from '../../scripts/scripts.js';
 
 /**
- * Tabs. Mỗi dòng = 1 tab: [tên tab | nội dung]
+ * Tabs. Each row = 1 tab: [tab name | content]
  * @param {Element} block
  */
 export default function decorate(block) {
@@ -33,7 +33,7 @@ export default function decorate(block) {
     tab.setAttribute('aria-selected', String(i === 0));
     tab.tabIndex = i === 0 ? 0 : -1;
     tab.textContent = label;
-    moveInstrumentation(row, tab); // bấm tab = chọn mục tab trong Universal Editor
+    moveInstrumentation(row, tab); // clicking a tab selects that tab item in Universal Editor
 
     tabs.push(tab);
     panels.push(panel);

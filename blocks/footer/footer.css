@@ -1,4 +1,4 @@
-/* LG-style footer v2 (mở file này trên site để kiểm tra đã deploy: dòng đầu phải là chữ "LG-style footer v2") */
+/* LG-style footer v2 (open this file on the site to check it is deployed: the first line must read "LG-style footer v2") */
 
 footer {
   --lg-max: var(--layout-max-width, 1200px);
@@ -55,7 +55,20 @@ footer .footer a:hover {
   text-decoration: underline;
 }
 
-/* ---------- cột link (mobile: accordion) ---------- */
+/* ---------- link columns (mobile: accordion) ---------- */
+footer .footer-links li > ul {
+  display: none;
+  padding: 0 0 16px;
+}
+
+footer .footer-links li.open > ul {
+  display: block;
+}
+
+footer .footer-links li li {
+  padding: 6px 0;
+}
+
 footer .footer-links .default-content-wrapper > ul > li {
   border-bottom: 1px solid var(--lg-line);
 }
@@ -91,21 +104,8 @@ footer .footer-col-title[aria-expanded='true']::after {
   transform: rotate(-135deg);
 }
 
-footer .footer-links li > ul {
-  display: none;
-  padding: 0 0 16px;
-}
-
-footer .footer-links li.open > ul {
-  display: block;
-}
-
-footer .footer-links li li {
-  padding: 6px 0;
-}
-
-/* ---------- phần dưới ---------- */
-footer .footer-legal {
+/* ---------- bottom section ---------- */
+footer .footer .footer-legal {
   padding-top: 24px;
   padding-bottom: 32px;
   font-size: 13px;
@@ -159,6 +159,16 @@ footer .footer-social-letter {
 
 /* ---------- desktop ---------- */
 @media (width >= 900px) {
+  footer .footer-links li > ul {
+    display: block;
+    padding: 0;
+  }
+
+  footer .footer-links li li {
+    padding: 5px 0;
+    font-size: 13px;
+  }
+
   footer .footer-links .default-content-wrapper > ul {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
@@ -179,21 +189,11 @@ footer .footer-social-letter {
     display: none;
   }
 
-  footer .footer-links li > ul {
-    display: block;
-    padding: 0;
-  }
-
-  footer .footer-links li li {
-    padding: 5px 0;
-    font-size: 13px;
-  }
-
   footer .footer-legal {
     border-top: 1px solid var(--lg-line);
   }
 
-  /* trái: bản quyền + điều khoản, phải: icon mạng xã hội */
+  /* left: copyright + terms, right: social icons */
   footer .footer-legal .default-content-wrapper {
     display: grid;
     grid-template-columns: 1fr auto;

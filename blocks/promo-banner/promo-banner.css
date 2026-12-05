@@ -1,4 +1,4 @@
-/* Promo banner v2 - góc bo lớn, ảnh phóng nhẹ khi rê chuột, lớp tối giúp chữ dễ đọc */
+/* Promo banner v2 - large rounded corners, slight image zoom on hover, dark overlay for readable text */
 
 .promo-banner {
   --pb-radius: var(--radius-l, 28px);
@@ -65,7 +65,7 @@
   margin-top: 14px;
 }
 
-/* ảnh nền tối: chữ trắng + lớp tối phía dưới */
+/* dark background image: white text + dark overlay at the bottom */
 .promo-banner.dark .promo-item::after,
 .dark .promo-banner .promo-item::after {
   position: absolute;

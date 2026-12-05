@@ -1,4 +1,4 @@
-/* Product carousel v3 - thẻ sản phẩm kiểu LG: nhãn, tên 2 dòng, mã + sao, ảnh lớn, khối giá, nút Mua ngay */
+/* Product carousel v3 - LG-style product cards: badge, 2-line name, model + stars, large image, price block, Buy now button */
 
 .product-carousel {
   --pc-radius: var(--radius-m, 24px);
@@ -43,7 +43,7 @@
   transform: translateY(-3px);
 }
 
-/* nhãn (Mới...) */
+/* badge (New...) */
 .product-carousel .pc-badge-row {
   margin: 0;
 }
@@ -64,7 +64,7 @@
   line-height: 1.5;
 }
 
-/* tên sản phẩm: tối đa 2 dòng */
+/* product name: at most 2 lines */
 .product-carousel .pc-title {
   display: -webkit-box;
   min-height: 2.8em;
@@ -79,7 +79,7 @@
   -webkit-line-clamp: 2;
 }
 
-/* mã sản phẩm + đánh giá */
+/* model number + rating */
 .product-carousel .pc-meta {
   display: flex;
   justify-content: space-between;
@@ -130,7 +130,7 @@
   white-space: nowrap;
 }
 
-/* sao: tô màu theo phần trăm điểm đánh giá (--r từ 0 đến 5) */
+/* stars: filled by rating percentage (--r from 0 to 5) */
 .product-carousel .pc-stars {
   background: linear-gradient(90deg, #f5b301 calc(var(--r, 0) / 5 * 100%), #c8c8c8 0);
   -webkit-background-clip: text;
@@ -142,7 +142,7 @@
   -webkit-text-fill-color: transparent;
 }
 
-/* ảnh */
+/* image */
 .product-carousel .pc-media {
   display: flex;
   flex: 1;
@@ -174,7 +174,7 @@
   transform: scale(1.03);
 }
 
-/* khối giá */
+/* price block */
 .product-carousel .pc-discount {
   color: var(--pc-cta);
   font-size: 14px;
@@ -240,7 +240,7 @@
   font-size: 14px;
 }
 
-/* hành động: Tìm hiểu thêm + Mua ngay */
+/* actions: Learn more + Buy now */
 .product-carousel .pc-actions {
   display: flex;
   justify-content: space-between;
@@ -297,7 +297,7 @@
   transform: scale(1.02);
 }
 
-/* nút điều hướng: chỉ hiện trên desktop */
+/* navigation buttons: desktop only */
 .product-carousel .product-carousel-prev,
 .product-carousel .product-carousel-next {
   display: none;
@@ -337,11 +337,6 @@
     backdrop-filter: blur(14px);
   }
 
-  .product-carousel .product-carousel-prev:hover,
-  .product-carousel .product-carousel-next:hover {
-    transform: scale(1.06);
-  }
-
   .product-carousel .product-carousel-prev {
     left: -22px;
   }
@@ -349,6 +344,12 @@
   .product-carousel .product-carousel-next {
     right: -22px;
   }
+
+  .product-carousel .product-carousel-prev:hover,
+  .product-carousel .product-carousel-next:hover {
+    transform: scale(1.06);
+  }
+
 
   .product-carousel .product-carousel-prev:disabled,
   .product-carousel .product-carousel-next:disabled {
