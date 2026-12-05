@@ -275,6 +275,121 @@
     ]
   },
   {
+    "id": "header-item",
+    "fields": [
+      {
+        "component": "select",
+        "valueType": "string",
+        "name": "type",
+        "label": "Loại mục",
+        "value": "link",
+        "description": "Thứ tự các mục quyết định cấu trúc: Menu chính, rồi Cột hoặc Cột bên, rồi Tiêu đề cột và Link, rồi Thẻ khuyến mãi",
+        "options": [
+          {
+            "name": "Logo",
+            "value": "brand"
+          },
+          {
+            "name": "Thông báo trên cùng",
+            "value": "announcement"
+          },
+          {
+            "name": "Link phụ góc phải (Doanh nghiệp, Giao hàng...)",
+            "value": "utility"
+          },
+          {
+            "name": "Công cụ (Tìm kiếm, Tài khoản, Giỏ hàng)",
+            "value": "tool"
+          },
+          {
+            "name": "Menu chính",
+            "value": "top"
+          },
+          {
+            "name": "Cột bên (khung xám bên trái)",
+            "value": "side"
+          },
+          {
+            "name": "Cột mới trong mega menu",
+            "value": "column"
+          },
+          {
+            "name": "Tiêu đề cột",
+            "value": "heading"
+          },
+          {
+            "name": "Link",
+            "value": "link"
+          },
+          {
+            "name": "Thẻ khuyến mãi",
+            "value": "promo"
+          }
+        ]
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "label",
+        "label": "Chữ hiển thị",
+        "value": "",
+        "description": "Tên mục. Với Thông báo là nội dung thông báo; với Logo là văn bản thay thế"
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "url",
+        "label": "Đường link",
+        "value": "",
+        "description": "Gõ đường link, ví dụ /shop hoặc https://www.lg.com/vn. Để trống nếu mục không có link"
+      },
+      {
+        "component": "select",
+        "valueType": "string",
+        "name": "badge",
+        "label": "Nhãn nhỏ",
+        "value": "",
+        "options": [
+          {
+            "name": "Không có",
+            "value": ""
+          },
+          {
+            "name": "NEW",
+            "value": "NEW"
+          },
+          {
+            "name": "HOT",
+            "value": "HOT"
+          }
+        ]
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "description",
+        "label": "Mô tả ngắn",
+        "value": "",
+        "description": "Thông báo: chữ của link (ví dụ Gọi ngay). Thẻ khuyến mãi: dòng phụ như ngày áp dụng"
+      },
+      {
+        "component": "reference",
+        "valueType": "string",
+        "name": "image",
+        "label": "Ảnh",
+        "multi": false,
+        "description": "Logo hoặc ảnh của thẻ khuyến mãi"
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "imageAlt",
+        "label": "Mô tả ảnh",
+        "value": ""
+      }
+    ]
+  },
+  {
     "id": "hero",
     "fields": [
       {

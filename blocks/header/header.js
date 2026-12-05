@@ -2,6 +2,258 @@ import { getMetadata } from '../../scripts/aem.js';
 import { loadFragment } from '../fragment/fragment.js';
 
 const desktop = window.matchMedia('(width >= 900px)');
+const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+const SVG = 'viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"';
+const ICONS = {
+  search: `<svg ${SVG}><circle cx="11" cy="11" r="7"/><path d="M20 20l-4.2-4.2"/></svg>`,
+  cart: `<svg ${SVG}><path d="M3 4h2.5l2.2 10.2a1 1 0 0 0 1 .8h8.6a1 1 0 0 0 1-.8L20 8H6.2"/><circle cx="9.5" cy="19.5" r="1.4"/><circle cx="17" cy="19.5" r="1.4"/></svg>`,
+  user: `<svg ${SVG}><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg>`,
+  prev: `<svg ${SVG}><path d="M15 5l-7 7 7 7"/></svg>`,
+  next: `<svg ${SVG}><path d="M9 5l7 7-7 7"/></svg>`,
+  pause: `<svg ${SVG}><path d="M9 5v14M15 5v14" stroke-width="2.6"/></svg>`,
+  play: `<svg ${SVG}><path d="M8 5l11 7-11 7z" fill="currentColor"/></svg>`,
+  close: `<svg ${SVG}><path d="M6 6l12 12M18 6L6 18"/></svg>`,
+  arrow: `<svg viewBox="0 0 12 12" width="10" height="10" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M3 9l6-6M4 3h5v5"/></svg>`,
+};
+
+const TYPES = ['brand', 'announcement', 'utility', 'tool', 'top', 'side', 'column', 'heading', 'link', 'promo'];
+
+const el = (tag, className, html) => {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (html !== undefined) node.innerHTML = html;
+  return node;
+};
+
+const normalize = (s) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd');
+
+/** Cho phép tác giả gõ "/shop", "https://...", "www.lg.com", "#", "mailto:..." */
+function toHref(value) {
+  const v = (value || '').trim();
+  if (!v) return '';
+  if (/^(https?:|mailto:|tel:|\/|#)/i.test(v)) return v;
+  if (/^www\./i.test(v)) return `https://${v}`;
+  return `/${v.replace(/^\/+/, '')}`;
+}
+
+function isExternal(href) {
+  try {
+    return new URL(href, window.location.href).origin !== window.location.origin
+      && /^https?:/i.test(href);
+  } catch (e) {
+    return false;
+  }
+}
+
+/** Mỗi dòng của block header-menu là một mục: [type, label, url, badge, description, image] */
+function parseItems(block) {
+  return [...block.children].map((row) => {
+    const cells = [...row.children];
+    const text = (i) => cells[i]?.textContent.trim() || '';
+    const anchor = cells[2]?.querySelector('a');
+    const type = normalize(text(0));
+    return {
+      type: TYPES.includes(type) ? type : 'link',
+      label: text(1),
+      href: toHref(anchor?.getAttribute('href') || text(2)),
+      badge: text(3),
+      description: text(4),
+      picture: cells[5]?.querySelector('picture, img') || null,
+    };
+  }).filter((item) => item.label || item.picture || item.type === 'column');
+}
+
+/** Gom các dòng phẳng thành cây: top > (side | column > heading/link) + promo */
+function buildModel(items) {
+  const model = {
+    brand: null, announcements: [], utilities: [], tools: [], tops: [],
+  };
+  let top = null;
+  let column = null;
+  items.forEach((item) => {
+    switch (item.type) {
+      case 'brand': model.brand = item; break;
+      case 'announcement': model.announcements.push(item); break;
+      case 'utility': model.utilities.push(item); break;
+      case 'tool': model.tools.push(item); break;
+      case 'top':
+        top = {
+          ...item, side: null, columns: [], promos: [],
+        };
+        column = null;
+        model.tops.push(top);
+        break;
+      case 'side':
+        if (!top) break;
+        column = { items: [], title: item.label };
+        top.side = column;
+        break;
+      case 'column':
+        if (!top) break;
+        column = { items: [] };
+        top.columns.push(column);
+        break;
+      case 'promo':
+        if (top) top.promos.push(item);
+        break;
+      default: // heading, link
+        if (!top) break;
+        if (!column) {
+          column = { items: [] };
+          top.columns.push(column);
+        }
+        column.items.push(item);
+    }
+  });
+  return model;
+}
+
+function makeLink(item, className = '') {
+  const a = el('a', className);
+  if (item.href) a.href = item.href;
+  a.textContent = item.label;
+  if (isExternal(item.href)) {
+    a.target = '_blank';
+    a.rel = 'noopener noreferrer';
+    a.classList.add('is-external');
+    a.insertAdjacentHTML('beforeend', ICONS.arrow);
+  }
+  if (item.badge) a.append(el('span', 'nav-badge', item.badge));
+  return a;
+}
+
+function buildAnnouncements(list) {
+  if (!list.length) return null;
+  try {
+    if (sessionStorage.getItem('nav-announce-closed') === '1') return null;
+  } catch (e) { /* bỏ qua */ }
+
+  const bar = el('div', 'nav-announce');
+  bar.setAttribute('role', 'region');
+  bar.setAttribute('aria-label', 'Thông báo');
+  const messages = list.map((item) => {
+    const p = el('p', 'nav-announce-msg');
+    p.append(item.label);
+    if (item.href) {
+      const a = makeLink({ ...item, label: item.description || 'Xem thêm', badge: '' });
+      p.append(' ', a);
+    }
+    return p;
+  });
+  const track = el('div', 'nav-announce-track');
+  track.append(...messages);
+  bar.append(track);
+
+  const controls = el('div', 'nav-announce-controls');
+  const button = (cls, label, icon) => {
+    const b = el('button', cls, icon);
+    b.type = 'button';
+    b.setAttribute('aria-label', label);
+    return b;
+  };
+  const prev = button('nav-announce-prev', 'Thông báo trước', ICONS.prev);
+  const toggle = button('nav-announce-toggle', 'Tạm dừng', ICONS.pause);
+  const next = button('nav-announce-next', 'Thông báo sau', ICONS.next);
+  const close = button('nav-announce-close', 'Đóng thông báo', ICONS.close);
+  if (messages.length > 1) {
+    const group = el('div', 'nav-announce-pill');
+    group.append(prev, toggle, next);
+    controls.append(group);
+  }
+  controls.append(close);
+  bar.append(controls);
+
+  let index = 0;
+  let paused = reduceMotion.matches;
+  const show = (i) => {
+    index = (i + messages.length) % messages.length;
+    messages.forEach((m, n) => { m.hidden = n !== index; });
+  };
+  show(0);
+  if (paused) toggle.innerHTML = ICONS.play;
+  prev.addEventListener('click', () => show(index - 1));
+  next.addEventListener('click', () => show(index + 1));
+  toggle.addEventListener('click', () => {
+    paused = !paused;
+    toggle.innerHTML = paused ? ICONS.play : ICONS.pause;
+    toggle.setAttribute('aria-label', paused ? 'Tiếp tục' : 'Tạm dừng');
+  });
+  if (messages.length > 1) {
+    setInterval(() => { if (!paused && !document.hidden) show(index + 1); }, 5000);
+  }
+  close.addEventListener('click', () => {
+    bar.remove();
+    try { sessionStorage.setItem('nav-announce-closed', '1'); } catch (e) { /* bỏ qua */ }
+  });
+  return bar;
+}
+
+function toolIcon(item) {
+  const key = normalize(`${item.href} ${item.label}`);
+  if (/tim.?kiem|search/.test(key)) return ICONS.search;
+  if (/gio.?hang|cart|basket/.test(key)) return ICONS.cart;
+  if (/dang.?nhap|tai.?khoan|account|login|user/.test(key)) return ICONS.user;
+  return null;
+}
+
+const heading = (label) => {
+  const p = el('p', 'nav-heading');
+  p.textContent = label;
+  return p;
+};
+
+function buildPanel(top) {
+  const panel = el('div', 'nav-panel');
+  const inner = el('div', 'nav-panel-inner');
+
+  const body = el('div', 'nav-panel-body');
+  if (top.side) {
+    const side = el('div', 'nav-side');
+    if (top.side.title) side.append(heading(top.side.title));
+    top.side.items.forEach((item) => {
+      side.append(item.type === 'heading' ? heading(item.label) : makeLink(item, 'nav-link'));
+    });
+    body.append(side);
+  }
+  const cols = el('div', 'nav-cols');
+  top.columns.forEach((column) => {
+    const c = el('div', 'nav-col');
+    column.items.forEach((item) => {
+      c.append(item.type === 'heading' ? heading(item.label) : makeLink(item, 'nav-link'));
+    });
+    cols.append(c);
+  });
+  if (cols.children.length) body.append(cols);
+  inner.append(body);
+
+  if (top.promos.length) {
+    const promos = el('div', 'nav-promos');
+    top.promos.forEach((promo) => {
+      const a = el('a', 'nav-promo');
+      if (promo.href) a.href = promo.href;
+      const text = el('span', 'nav-promo-text');
+      const title = el('strong');
+      title.textContent = promo.label;
+      text.append(title);
+      if (promo.description) {
+        const sub = el('small');
+        sub.textContent = promo.description;
+        text.append(sub);
+      }
+      a.append(text);
+      if (promo.picture) {
+        const media = el('span', 'nav-promo-media');
+        media.append(promo.picture);
+        a.append(media);
+      }
+      promos.append(a);
+    });
+    inner.append(promos);
+  }
+  panel.append(inner);
+  return panel;
+}
 
 function closeDrops(nav, except = null) {
   nav.querySelectorAll('.nav-drop[aria-expanded="true"]').forEach((li) => {
@@ -17,85 +269,106 @@ function toggleMenu(nav, button, force) {
   if (!expanded) closeDrops(nav);
 }
 
-const SVG_ATTR = 'viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"';
-const ICONS = {
-  search: `<svg ${SVG_ATTR}><circle cx="11" cy="11" r="7"/><path d="M20 20l-4.2-4.2"/></svg>`,
-  cart: `<svg ${SVG_ATTR}><path d="M3 4h2.5l2.2 10.2a1 1 0 0 0 1 .8h8.6a1 1 0 0 0 1-.8L20 8H6.2"/><circle cx="9.5" cy="19.5" r="1.4"/><circle cx="17" cy="19.5" r="1.4"/></svg>`,
-  user: `<svg ${SVG_ATTR}><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg>`,
-};
+function buildNav(model) {
+  const nav = el('nav');
+  nav.id = 'nav';
+  nav.setAttribute('aria-label', 'Điều hướng chính');
+  nav.setAttribute('aria-expanded', 'false');
+  const bar = el('div', 'nav-bar');
 
-/** Link công cụ có tên quen thuộc (tìm kiếm, giỏ hàng, tài khoản) -> hiển thị icon, chữ chỉ để đọc màn hình */
-function decorateTools(nav) {
-  nav.querySelectorAll('.nav-tools a').forEach((a) => {
-    const text = a.textContent.trim();
-    const key = `${a.getAttribute('href') || ''} ${text}`
-      .toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd');
-    let icon = null;
-    if (/tim.?kiem|search/.test(key)) icon = ICONS.search;
-    else if (/gio.?hang|cart|basket/.test(key)) icon = ICONS.cart;
-    else if (/dang.?nhap|tai.?khoan|account|login|user/.test(key)) icon = ICONS.user;
-    if (!icon) return;
-    a.classList.add('nav-tool-icon');
-    a.setAttribute('aria-label', text);
-    a.title = text;
-    a.innerHTML = `${icon}<span class="nav-tool-label">${text}</span>`;
+  const hamburger = el('button', 'nav-hamburger', '<span class="nav-hamburger-icon"></span>');
+  hamburger.type = 'button';
+  hamburger.setAttribute('aria-controls', 'nav');
+  hamburger.setAttribute('aria-label', 'Mở menu');
+
+  const brand = el('div', 'nav-brand');
+  if (model.brand) {
+    const a = el('a');
+    a.href = model.brand.href || '/';
+    a.setAttribute('aria-label', model.brand.label || 'Trang chủ');
+    if (model.brand.picture) a.append(model.brand.picture);
+    else a.textContent = model.brand.label;
+    brand.append(a);
+  }
+
+  const utility = el('ul', 'nav-utility');
+  model.utilities.forEach((item) => {
+    const li = el('li');
+    li.append(makeLink(item));
+    utility.append(li);
   });
-}
 
-/**
- * Nhận diện 3 phần của header theo THỨ TỰ NỘI DUNG, không phụ thuộc vào đường kẻ ngang
- * (section break) trong document /nav:
- *   - brand   : mọi thứ đứng trước danh sách đầu tiên (logo)
- *   - sections: danh sách đầu tiên (menu 3 cấp)
- *   - tools   : danh sách thứ hai (Tìm kiếm, Giỏ hàng, Đăng nhập...)
- * Document /nav có chia section hay không đều cho cùng một kết quả.
- * @param {Element} fragment
- * @returns {Element[]} các section đã dựng lại
- */
-function buildSections(fragment) {
-  const items = [...fragment.querySelectorAll('.default-content-wrapper')]
-    .flatMap((wrapper) => [...wrapper.children]);
-  const lists = items.filter((el) => el.matches('ul, ol'));
-  const firstList = lists[0];
-  const brandItems = firstList ? items.slice(0, items.indexOf(firstList)) : items;
-
-  const make = (name, els) => {
-    if (!els.length) return null;
-    const section = document.createElement('div');
-    section.className = `section nav-${name}`;
-    const wrapper = document.createElement('div');
-    wrapper.className = 'default-content-wrapper';
-    wrapper.append(...els);
-    section.append(wrapper);
-    return section;
-  };
-
-  return [
-    make('brand', brandItems),
-    make('sections', lists[0] ? [lists[0]] : []),
-    make('tools', lists[1] ? [lists[1]] : []),
-  ].filter(Boolean);
-}
-
-/**
- * Google Docs có thể bọc nội dung mỗi mục menu trong <p>, <strong>, <span>...
- * Gỡ các lớp bọc đó để link luôn là con trực tiếp của <li> (CSS và JS bên dưới dựa vào điều này).
- */
-function unwrapMenuItems(nav) {
-  nav.querySelectorAll('.nav-sections li').forEach((item) => {
-    let wrapper = [...item.children].find((el) => !el.matches('a, ul, ol, br'));
-    while (wrapper) {
-      wrapper.replaceWith(...wrapper.childNodes);
-      wrapper = [...item.children].find((el) => !el.matches('a, ul, ol, br'));
+  const menu = el('ul', 'nav-menu');
+  model.tops.forEach((top) => {
+    const li = el('li');
+    li.append(makeLink(top));
+    const hasPanel = top.side || top.columns.length || top.promos.length;
+    if (hasPanel) {
+      li.classList.add('nav-drop');
+      li.setAttribute('aria-expanded', 'false');
+      li.append(buildPanel(top));
     }
+    menu.append(li);
   });
+
+  const tools = el('ul', 'nav-tools');
+  model.tools.forEach((item) => {
+    const li = el('li');
+    const a = makeLink({ ...item, badge: '' });
+    const icon = toolIcon(item);
+    if (icon) {
+      a.classList.add('nav-tool-icon');
+      a.setAttribute('aria-label', item.label);
+      a.title = item.label;
+      a.innerHTML = `${icon}<span class="nav-tool-label">${item.label}</span>`;
+    }
+    li.append(a);
+    tools.append(li);
+  });
+
+  bar.append(hamburger, brand, utility, menu, tools);
+  nav.append(bar);
+
+  // mega menu: hover và focus trên desktop, bấm để mở accordion trên mobile
+  let hoverTimer;
+  menu.querySelectorAll(':scope > .nav-drop').forEach((li) => {
+    const link = li.querySelector(':scope > a');
+    const open = () => {
+      clearTimeout(hoverTimer);
+      closeDrops(nav, li);
+      li.setAttribute('aria-expanded', 'true');
+    };
+    li.addEventListener('mouseenter', () => { if (desktop.matches) open(); });
+    li.addEventListener('mouseleave', () => {
+      if (!desktop.matches) return;
+      hoverTimer = setTimeout(() => li.setAttribute('aria-expanded', 'false'), 120);
+    });
+    li.addEventListener('focusin', () => { if (desktop.matches) open(); });
+    link.addEventListener('click', (e) => {
+      if (desktop.matches && link.getAttribute('href')) return;
+      e.preventDefault();
+      const isOpen = li.getAttribute('aria-expanded') === 'true';
+      closeDrops(nav);
+      li.setAttribute('aria-expanded', isOpen ? 'false' : 'true');
+    });
+  });
+
+  hamburger.addEventListener('click', () => toggleMenu(nav, hamburger));
+  document.addEventListener('keydown', (e) => {
+    if (e.code !== 'Escape') return;
+    closeDrops(nav);
+    if (nav.getAttribute('aria-expanded') === 'true') toggleMenu(nav, hamburger, false);
+  });
+  document.addEventListener('click', (e) => {
+    if (desktop.matches && !nav.contains(e.target)) closeDrops(nav);
+  });
+  desktop.addEventListener('change', () => toggleMenu(nav, hamburger, false));
+  return nav;
 }
 
 /**
- * Cấu trúc document /nav (chỉ cần đúng thứ tự):
- *  1. Logo (ảnh có link về trang chủ)
- *  2. Danh sách 3 cấp: cấp 1 = link danh mục, cấp 2 = tiêu đề cột, cấp 3 = link trong cột
- *  3. Danh sách link công cụ (Tìm kiếm, Giỏ hàng, Đăng nhập...)
+ * Header đọc nội dung từ trang /nav. Trang này chứa MỘT block "Header Menu":
+ * mỗi dòng là một mục (loại, nhãn, đường link, nhãn phụ, mô tả, ảnh).
  * @param {Element} block
  */
 export default async function decorate(block) {
@@ -104,80 +377,19 @@ export default async function decorate(block) {
   const fragment = await loadFragment(navPath);
 
   block.textContent = '';
-  const nav = document.createElement('nav');
-  nav.id = 'nav';
-  nav.append(...buildSections(fragment));
+  const wrapper = el('div', 'nav-wrapper');
+  const menuBlock = fragment?.querySelector('.header-menu');
 
-  // logo: bỏ style button mà decorateButtons có thể thêm vào
-  const brandLink = nav.querySelector('.nav-brand a');
-  if (brandLink) {
-    brandLink.className = '';
-    brandLink.closest('.button-container')?.classList.remove('button-container');
+  if (!menuBlock) {
+    // chưa có block Header Menu: hiện nguyên nội dung để tác giả thấy và sửa
+    if (fragment) wrapper.append(...fragment.childNodes);
+    block.append(wrapper);
+    return;
   }
 
-  unwrapMenuItems(nav);
-  decorateTools(nav);
-
-  // hamburger (mobile)
-  const hamburger = document.createElement('div');
-  hamburger.className = 'nav-hamburger';
-  hamburger.innerHTML = `<button type="button" aria-controls="nav" aria-label="Mở menu">
-      <span class="nav-hamburger-icon"></span>
-    </button>`;
-  const hamburgerButton = hamburger.querySelector('button');
-  nav.prepend(hamburger);
-  nav.setAttribute('aria-expanded', 'false');
-
-  // mega menu
-  const drops = nav.querySelectorAll('.nav-sections .default-content-wrapper > ul > li');
-  drops.forEach((li) => {
-    if (!li.querySelector('ul')) return;
-    li.classList.add('nav-drop');
-    li.setAttribute('aria-expanded', 'false');
-
-    const link = li.querySelector(':scope > a');
-
-    li.addEventListener('mouseenter', () => {
-      if (!desktop.matches) return;
-      closeDrops(nav, li);
-      li.setAttribute('aria-expanded', 'true');
-    });
-    li.addEventListener('mouseleave', () => {
-      if (desktop.matches) li.setAttribute('aria-expanded', 'false');
-    });
-    li.addEventListener('focusin', () => {
-      if (!desktop.matches) return;
-      closeDrops(nav, li);
-      li.setAttribute('aria-expanded', 'true');
-    });
-
-    // mobile: bấm để mở/đóng accordion thay vì chuyển trang
-    link?.addEventListener('click', (e) => {
-      if (desktop.matches) return;
-      e.preventDefault();
-      const open = li.getAttribute('aria-expanded') === 'true';
-      closeDrops(nav);
-      li.setAttribute('aria-expanded', open ? 'false' : 'true');
-    });
-  });
-
-  hamburgerButton.addEventListener('click', () => toggleMenu(nav, hamburgerButton));
-
-  document.addEventListener('keydown', (e) => {
-    if (e.code !== 'Escape') return;
-    closeDrops(nav);
-    if (nav.getAttribute('aria-expanded') === 'true') toggleMenu(nav, hamburgerButton, false);
-  });
-
-  // bấm ra ngoài thì đóng mega menu (desktop)
-  document.addEventListener('click', (e) => {
-    if (desktop.matches && !nav.contains(e.target)) closeDrops(nav);
-  });
-
-  desktop.addEventListener('change', () => toggleMenu(nav, hamburgerButton, false));
-
-  const wrapper = document.createElement('div');
-  wrapper.className = 'nav-wrapper';
-  wrapper.append(nav);
+  const model = buildModel(parseItems(menuBlock));
+  const announce = buildAnnouncements(model.announcements);
+  if (announce) wrapper.append(announce);
+  wrapper.append(buildNav(model));
   block.append(wrapper);
 }
