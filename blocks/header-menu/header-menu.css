@@ -1,0 +1,33 @@
+/* Khung nhìn khi sửa trang /nav: mỗi mục là một dòng gọn, dễ chọn trong Universal Editor */
+.header-menu {
+  display: grid;
+  gap: 6px;
+  font-size: var(--body-font-size-s);
+}
+
+.header-menu > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  align-items: center;
+  padding: 8px 12px;
+  border: 1px solid var(--border-color, #e5e5e5);
+  border-radius: var(--radius-s, 12px);
+  background: #fff;
+}
+
+.header-menu > div > div {
+  margin: 0;
+}
+
+.header-menu > div > div:first-child {
+  min-width: 96px;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--brand-color, #a50034);
+}
+
+.header-menu img {
+  width: auto;
+  height: 32px;
+}

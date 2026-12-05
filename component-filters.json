@@ -20,7 +20,8 @@
       "category-tiles",
       "product-carousel",
       "promo-banner",
-      "tabs"
+      "tabs",
+      "header-menu"
     ]
   },
   {
@@ -54,6 +55,12 @@
       "image",
       "button",
       "title"
+    ]
+  },
+  {
+    "id": "header-menu",
+    "components": [
+      "header-item"
     ]
   },
   {
