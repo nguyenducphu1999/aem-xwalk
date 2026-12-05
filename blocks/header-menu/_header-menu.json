@@ -39,46 +39,46 @@
           "component": "select",
           "valueType": "string",
           "name": "type",
-          "label": "Loại mục",
+          "label": "Item type",
           "value": "link",
-          "description": "Thứ tự các mục quyết định cấu trúc: Menu chính, rồi Cột hoặc Cột bên, rồi Tiêu đề cột và Link, rồi Thẻ khuyến mãi",
+          "description": "The order of the items defines the structure: Main menu item, then Column or Side column, then Column heading and Link, then Promo card",
           "options": [
             { "name": "Logo", "value": "brand" },
-            { "name": "Thông báo trên cùng", "value": "announcement" },
-            { "name": "Link phụ góc phải (Doanh nghiệp, Giao hàng...)", "value": "utility" },
-            { "name": "Công cụ (Tìm kiếm, Tài khoản, Giỏ hàng)", "value": "tool" },
-            { "name": "Menu chính", "value": "top" },
-            { "name": "Cột bên (khung xám bên trái)", "value": "side" },
-            { "name": "Cột mới trong mega menu", "value": "column" },
-            { "name": "Tiêu đề cột", "value": "heading" },
+            { "name": "Top announcement", "value": "announcement" },
+            { "name": "Top-right utility link (Business, Delivery...)", "value": "utility" },
+            { "name": "Tool (Search, Account, Cart)", "value": "tool" },
+            { "name": "Main menu item", "value": "top" },
+            { "name": "Side column (grey panel on the left)", "value": "side" },
+            { "name": "New column in the mega menu", "value": "column" },
+            { "name": "Column heading", "value": "heading" },
             { "name": "Link", "value": "link" },
-            { "name": "Thẻ khuyến mãi", "value": "promo" }
+            { "name": "Promo card", "value": "promo" }
           ]
         },
         {
           "component": "text",
           "valueType": "string",
           "name": "label",
-          "label": "Chữ hiển thị",
+          "label": "Display text",
           "value": "",
-          "description": "Tên mục. Với Thông báo là nội dung thông báo; với Logo là văn bản thay thế"
+          "description": "Item name. For an announcement it is the announcement text; for the logo it is the alt text"
         },
         {
           "component": "text",
           "valueType": "string",
           "name": "url",
-          "label": "Đường link",
+          "label": "Link",
           "value": "",
-          "description": "Gõ đường link, ví dụ /shop hoặc https://www.lg.com/vn. Để trống nếu mục không có link"
+          "description": "Type the link, e.g. /shop or https://www.lg.com/vn. Leave empty if the item has no link"
         },
         {
           "component": "select",
           "valueType": "string",
           "name": "badge",
-          "label": "Nhãn nhỏ",
+          "label": "Badge",
           "value": "",
           "options": [
-            { "name": "Không có", "value": "" },
+            { "name": "None", "value": "" },
             { "name": "NEW", "value": "NEW" },
             { "name": "HOT", "value": "HOT" }
           ]
@@ -87,23 +87,23 @@
           "component": "text",
           "valueType": "string",
           "name": "description",
-          "label": "Mô tả ngắn",
+          "label": "Short description",
           "value": "",
-          "description": "Thông báo: chữ của link (ví dụ Gọi ngay). Thẻ khuyến mãi: dòng phụ như ngày áp dụng"
+          "description": "Announcement: the link text (e.g. Call now). Promo card: a secondary line such as the valid dates"
         },
         {
           "component": "reference",
           "valueType": "string",
           "name": "image",
-          "label": "Ảnh",
+          "label": "Image",
           "multi": false,
-          "description": "Logo hoặc ảnh của thẻ khuyến mãi"
+          "description": "Logo or promo card image"
         },
         {
           "component": "text",
           "valueType": "string",
           "name": "imageAlt",
-          "label": "Mô tả ảnh",
+          "label": "Image alt text",
           "value": ""
         }
       ]

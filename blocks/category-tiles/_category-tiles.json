@@ -55,7 +55,7 @@
           "value": "",
           "label": "Label (link)",
           "valueType": "string",
-          "description": "Tên danh mục dạng link, ví dụ: Tivi"
+          "description": "Category name as a link, e.g. TVs"
         }
       ]
     }

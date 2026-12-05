@@ -1,4 +1,4 @@
-/* Carousel v3 - kiểu LG: ảnh banner bo góc lớn, thanh tiến trình + cụm nút điều khiển kính mờ */
+/* Carousel v3 - LG style: large rounded banner image, progress bar + frosted-glass control buttons */
 
 .carousel {
   --c-radius: var(--radius-l, 28px);
@@ -36,7 +36,7 @@
   aspect-ratio: 4 / 5;
 }
 
-/* ảnh nền */
+/* background image */
 .carousel .carousel-image,
 .carousel .carousel-image picture,
 .carousel .carousel-image img {
@@ -51,7 +51,7 @@
   object-fit: cover;
 }
 
-/* hai ảnh: mobile dùng ảnh thứ hai, desktop dùng ảnh thứ nhất */
+/* two images: mobile uses the second image, desktop uses the first */
 .carousel .carousel-image .is-desktop {
   display: none;
 }
@@ -60,14 +60,14 @@
   display: block;
 }
 
-/* cả slide bấm được */
+/* the whole slide is clickable */
 .carousel .carousel-slide-link {
   position: absolute;
   inset: 0;
   z-index: 1;
 }
 
-/* nội dung chữ: mặc định hiện thành thẻ kính trên ảnh; dùng "Carousel (image-only)" để ẩn chữ khi ảnh banner đã có sẵn chữ (chữ vẫn có cho trình đọc màn hình) */
+/* text content: shown by default as a glass card over the image; use "Carousel (image-only)" to hide the text when the banner image already contains text (the text stays available to screen readers) */
 .carousel .carousel-content {
   position: absolute;
   bottom: 56px;
@@ -131,7 +131,7 @@
   text-decoration: none;
 }
 
-/* ---------- thanh tiến trình (trái) và cụm nút (phải) ---------- */
+/* ---------- progress bar (left) and control buttons (right) ---------- */
 .carousel .carousel-progress,
 .carousel .carousel-controls {
   position: absolute;
@@ -193,12 +193,11 @@
   animation: carousel-fill var(--carousel-autoplay, 6s) linear forwards;
 }
 
-.carousel.is-paused .carousel-seg-fill,
-.carousel.is-hover .carousel-seg-fill {
+.carousel.is-hover .carousel-seg[aria-current='true'] .carousel-seg-fill {
   animation-play-state: paused;
 }
 
-/* đang tạm dừng: đoạn hiện tại hiển thị đầy để biết đang ở slide nào */
+/* paused: the current segment is shown full so it is clear which slide is active */
 .carousel.is-paused .carousel-seg[aria-current='true'] .carousel-seg-fill {
   width: 100%;
   animation: none;
@@ -207,6 +206,11 @@
 @keyframes carousel-fill {
   from { width: 0; }
   to { width: 100%; }
+}
+
+.carousel button:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: -2px;
 }
 
 .carousel .carousel-controls button {
@@ -228,10 +232,6 @@
   background: rgb(255 255 255 / 20%);
 }
 
-.carousel button:focus-visible {
-  outline: 2px solid #fff;
-  outline-offset: -2px;
-}
 
 @media (width >= 600px) {
   .carousel .carousel-slide,

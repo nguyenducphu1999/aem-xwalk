@@ -40,7 +40,7 @@
           "component": "multiselect",
           "name": "classes",
           "label": "Style",
-          "description": "Image only: ẩn thẻ chữ khi ảnh banner đã có sẵn chữ",
+          "description": "Image only: hide the text card when the banner image already contains text",
           "options": [
             {
               "name": "Image only",
@@ -73,7 +73,7 @@
           "value": "",
           "label": "Text",
           "valueType": "string",
-          "description": "Tiêu đề, mô tả và nút. Link đầu tiên là đích bấm của cả slide"
+          "description": "Title, description and buttons. The first link is the click target of the whole slide"
         },
         {
           "component": "reference",

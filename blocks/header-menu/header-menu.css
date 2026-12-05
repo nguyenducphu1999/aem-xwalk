@@ -1,4 +1,4 @@
-/* Khung nhìn khi sửa trang /nav: mỗi mục là một dòng gọn, dễ chọn trong Universal Editor */
+/* View while editing the /nav page: each item is a compact row, easy to select in Universal Editor */
 .header-menu {
   display: grid;
   gap: 6px;

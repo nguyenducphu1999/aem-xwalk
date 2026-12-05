@@ -21,19 +21,21 @@ function button(className, label, html) {
 }
 
 /**
- * Hero carousel kiểu LG: ảnh banner bo góc lớn, thanh tiến trình + cụm nút điều khiển.
- * Mỗi dòng của bảng = 1 slide: [ảnh | nội dung]
- *  - Ô ảnh: 1 ảnh (dùng cho mọi màn hình) hoặc 2 ảnh (ảnh 1 = desktop, ảnh 2 = mobile).
- *  - Ô nội dung: tiêu đề, mô tả, nút hiện trên ảnh trong thẻ kính mờ. Link đầu tiên cũng làm
- *    đích bấm của cả slide. Nếu ảnh banner đã có sẵn chữ, đặt tên block là "Carousel (image-only)"
- *    để ẩn thẻ chữ (chữ vẫn có cho trình đọc màn hình).
+ * LG-style hero carousel: large rounded banner image, progress bar + control buttons.
+ * Each table row = 1 slide: [image | content]
+ *  - Image cell: 1 image (used on all screens) or 2 images (image 1 = desktop,
+ *    image 2 = mobile).
+ *  - Content cell: title, description and buttons, shown over the image in a frosted-glass
+ *    card. The first link is also the click target of the whole slide. If the banner image
+ *    already contains text, name the block "Carousel (image-only)" to hide the text card
+ *    (the text stays available to screen readers).
  * @param {Element} block
  */
 export default function decorate(block) {
   const rows = [...block.children];
   const total = rows.length;
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  // trong Universal Editor: không tự chạy và không khóa slide để tác giả chọn được từng slide
+  // in Universal Editor: no autoplay and no slide locking, so authors can select each slide
   const editing = block.hasAttribute('data-aue-resource') || !!block.querySelector('[data-aue-resource]');
 
   const track = document.createElement('ul');
@@ -50,7 +52,8 @@ export default function decorate(block) {
     const [imageCell, contentCell, mobileCell] = row.children;
 
     if (imageCell) {
-      // ảnh thứ nhất = desktop, ảnh thứ hai (ô thứ ba của dòng, hoặc ảnh thứ hai trong ô ảnh) = mobile
+      // first image = desktop, second image = mobile
+      // (the second image is the row's third cell, or a second image in the image cell)
       const pictures = [
         ...imageCell.querySelectorAll('picture'),
         ...(mobileCell ? mobileCell.querySelectorAll('picture') : []),
@@ -77,7 +80,7 @@ export default function decorate(block) {
       contentCell.className = 'carousel-content';
       const link = contentCell.querySelector('a');
       if (link) {
-        // cả slide bấm được; link thật vẫn nằm trong nội dung cho bàn phím/trình đọc màn hình
+        // whole slide is clickable; the real link stays in the content for keyboards/screen readers
         const overlay = document.createElement('a');
         overlay.className = 'carousel-slide-link';
         overlay.href = link.href;
@@ -93,7 +96,7 @@ export default function decorate(block) {
   block.textContent = '';
   block.setAttribute('role', 'region');
   block.setAttribute('aria-roledescription', 'carousel');
-  block.setAttribute('aria-label', 'Banner nổi bật');
+  block.setAttribute('aria-label', 'Featured banners');
   block.style.setProperty('--carousel-autoplay', `${AUTOPLAY_MS}ms`);
   block.append(track);
 
@@ -103,14 +106,14 @@ export default function decorate(block) {
   let current = -1;
   let paused = reduceMotion || editing;
 
-  // thanh tiến trình (mỗi slide một đoạn, đoạn đang chọn chạy đầy trong AUTOPLAY_MS)
+  // progress bar (one segment per slide; the active segment fills up over AUTOPLAY_MS)
   const progress = document.createElement('div');
   progress.className = 'carousel-progress';
   const segments = slides.map((_, i) => {
     const seg = document.createElement('button');
     seg.type = 'button';
     seg.className = 'carousel-seg';
-    seg.setAttribute('aria-label', `Đến slide ${i + 1}`);
+    seg.setAttribute('aria-label', `Go to slide ${i + 1}`);
     const fill = document.createElement('span');
     fill.className = 'carousel-seg-fill';
     seg.append(fill);
@@ -119,11 +122,11 @@ export default function decorate(block) {
     return seg;
   });
 
-  // cụm nút: trước / tạm dừng / sau
+  // control buttons: previous / pause / next
   const controls = document.createElement('div');
   controls.className = 'carousel-controls';
-  const prev = button('carousel-prev', 'Slide trước', ICONS.prev);
-  const toggle = button('carousel-toggle', 'Tạm dừng', ICONS.pause);
+  const prev = button('carousel-prev', 'Previous slide', ICONS.prev);
+  const toggle = button('carousel-toggle', 'Pause', ICONS.pause);
   const next = button('carousel-next', 'Slide sau', ICONS.next);
   controls.append(prev, toggle, next);
 
@@ -149,25 +152,25 @@ export default function decorate(block) {
     paused = value;
     block.classList.toggle('is-paused', paused);
     toggle.innerHTML = paused ? ICONS.play : ICONS.pause;
-    toggle.setAttribute('aria-label', paused ? 'Phát' : 'Tạm dừng');
+    toggle.setAttribute('aria-label', paused ? 'Play' : 'Pause');
   }
 
   prev.addEventListener('click', () => goTo(current - 1));
   next.addEventListener('click', () => goTo(current + 1));
   toggle.addEventListener('click', () => setPaused(!paused));
 
-  // hết thời gian của đoạn đang chạy -> sang slide kế
+  // when the active segment's time runs out, go to the next slide
   progress.addEventListener('animationend', (e) => {
     if (e.target.classList.contains('carousel-seg-fill') && !paused) goTo(current + 1);
   });
 
-  // dừng khi rê chuột hoặc focus vào carousel
+  // pause on hover or while the carousel has focus
   block.addEventListener('mouseenter', () => block.classList.add('is-hover'));
   block.addEventListener('mouseleave', () => block.classList.remove('is-hover'));
   block.addEventListener('focusin', () => block.classList.add('is-hover'));
   block.addEventListener('focusout', () => block.classList.remove('is-hover'));
 
-  // cập nhật trạng thái khi người dùng vuốt/cuộn
+  // update state when the user swipes/scrolls
   const observer = new IntersectionObserver((entries) => {
     entries.forEach((entry) => {
       if (entry.isIntersecting) setActive(slides.indexOf(entry.target));

@@ -1,4 +1,4 @@
-/* Category tiles v3 - hàng icon tròn trắng căn giữa kiểu LG */
+/* Category tiles v3 - LG-style centered row of white round icons */
 
 .category-tiles ul {
   display: grid;
@@ -71,7 +71,7 @@
 }
 
 @media (width >= 900px) {
-  /* hàng căn giữa, mỗi ô rộng cố định như trang LG */
+  /* centered row, each tile has a fixed width like the LG site */
   .category-tiles ul {
     display: flex;
     flex-wrap: wrap;

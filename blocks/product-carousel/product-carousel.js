@@ -3,14 +3,22 @@ import { moveInstrumentation } from '../../scripts/scripts.js';
 
 const COPY_ICON = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>';
 
-// nhãn trong tài liệu (không phân biệt hoa thường, bỏ dấu) -> trường dữ liệu
+// label in the authored content (case-insensitive, accents stripped) -> data field
 const FIELDS = {
   badge: 'badge',
-  ma: 'model',
   model: 'model',
   sku: 'model',
-  danhgia: 'rating',
   rating: 'rating',
+  price: 'price',
+  oldprice: 'old',
+  was: 'old',
+  discount: 'discount',
+  member: 'member',
+  memberprice: 'member',
+  installment: 'installment',
+  // unaccented Vietnamese labels, kept so existing content keeps working
+  ma: 'model',
+  danhgia: 'rating',
   gia: 'price',
   giacu: 'old',
   giam: 'discount',
@@ -18,8 +26,11 @@ const FIELDS = {
   tragop: 'installment',
 };
 
-const norm = (s) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')
-  .replace(/đ/g, 'd').replace(/[^a-z0-9]/g, '');
+const norm = (s) => s.toLowerCase()
+  .normalize('NFD')
+  .replace(/[̀-ͯ]/g, '')
+  .replace(/đ/g, 'd')
+  .replace(/[^a-z0-9]/g, '');
 
 const CURRENCY = /\d[\d.,]*\s*(đ|₫|vnd|vnđ)/i;
 
@@ -30,13 +41,13 @@ function el(tag, className, text) {
   return node;
 }
 
-/** Đọc các đoạn văn trong ô nội dung thành các trường của thẻ sản phẩm */
+/** Reads the paragraphs of the content cell into product card fields */
 function parseBody(cell) {
   const data = {};
   const links = [...cell.querySelectorAll('a')];
 
   [...cell.querySelectorAll('p')].forEach((p) => {
-    if (p.querySelector('a') && !/[:：]/.test(p.textContent)) return; // đoạn chỉ chứa link
+    if (p.querySelector('a') && !/[:：]/.test(p.textContent)) return; // paragraph that only holds a link
     const text = p.textContent.trim();
     if (!text) return;
 
@@ -46,12 +57,12 @@ function parseBody(cell) {
       data[field] = match[2].trim();
     } else if (!p.querySelector('a')) {
       if (!data.title) data.title = text;
-      else if (!data.price && CURRENCY.test(text)) data.price = text; // tương thích cách viết cũ
+      else if (!data.price && CURRENCY.test(text)) data.price = text; // legacy format
       else if (!data.note) data.note = text;
     }
   });
 
-  // nút "Mua ngay" = link in đậm (hoặc link cuối nếu có từ 2 link); link còn lại = "Tìm hiểu thêm"
+  // "Buy now" button = bold link (or the last link if there are 2+); other link = "Learn more"
   const buy = links.find((a) => a.closest('strong, b'))
     || (links.length > 1 ? links[links.length - 1] : null);
   const learn = links.find((a) => a !== buy);
@@ -73,22 +84,22 @@ function buildCard(row) {
   const li = el('li', 'product-card');
   moveInstrumentation(row, li);
 
-  // nhãn (Mới, Bán chạy...)
+  // badge (New, Best seller...)
   const badgeRow = el('div', 'pc-badge-row');
   if (d.badge) badgeRow.append(el('span', 'pc-badge', d.badge));
 
-  // tên sản phẩm
+  // product name
   const title = el('h3', 'pc-title', d.title || '');
 
-  // mã sản phẩm + đánh giá
+  // model number + rating
   const meta = el('div', 'pc-meta');
   if (d.model) {
     const model = el('span', 'pc-model');
     model.append(el('span', 'pc-model-text', d.model));
     const copy = el('button', 'pc-copy');
     copy.type = 'button';
-    copy.setAttribute('aria-label', `Sao chép mã ${d.model}`);
-    copy.title = 'Sao chép mã';
+    copy.setAttribute('aria-label', `Copy model number ${d.model}`);
+    copy.title = 'Copy model number';
     copy.innerHTML = COPY_ICON;
     copy.addEventListener('click', async (e) => {
       e.stopPropagation();
@@ -97,20 +108,20 @@ function buildCard(row) {
         await navigator.clipboard.writeText(d.model);
         done = true;
       } catch (err) {
-        // clipboard API bị chặn (trang không https...): dùng cách dự phòng
+        // clipboard API blocked (page not on https...): use the fallback
         const area = document.createElement('textarea');
         area.value = d.model;
         area.style.position = 'fixed';
         area.style.opacity = '0';
         document.body.append(area);
         area.select();
-        try { done = document.execCommand('copy'); } catch (e) { done = false; }
+        try { done = document.execCommand('copy'); } catch (copyErr) { done = false; }
         area.remove();
       }
       if (done) {
         copy.classList.add('copied');
-        copy.title = 'Đã sao chép';
-        setTimeout(() => { copy.classList.remove('copied'); copy.title = 'Sao chép mã'; }, 1400);
+        copy.title = 'Copied';
+        setTimeout(() => { copy.classList.remove('copied'); copy.title = 'Copy model number'; }, 1400);
       }
     });
     model.append(copy);
@@ -122,14 +133,14 @@ function buildCard(row) {
       const count = (d.rating.match(/\((\d+)\)/) || [])[1];
       const wrap = el('span', 'pc-rating');
       wrap.setAttribute('role', 'img');
-      wrap.setAttribute('aria-label', `${parsed.rating} trên 5 sao${count ? `, ${count} đánh giá` : ''}`);
+      wrap.setAttribute('aria-label', `${parsed.rating} out of 5 stars${count ? `, ${count} reviews` : ''}`);
       wrap.append(parsed.stars);
       if (count) wrap.append(el('span', 'pc-count', `(${count})`));
       meta.append(wrap);
     }
   }
 
-  // ảnh
+  // image
   const media = el('div', 'pc-media');
   const img = imageCell?.querySelector('img');
   if (img) {
@@ -138,23 +149,23 @@ function buildCard(row) {
     media.append(picture);
   }
 
-  // khối giá
+  // price block
   const prices = el('div', 'pc-prices');
-  prices.append(el('div', 'pc-discount', d.discount ? `Giảm ${d.discount}` : ''));
+  prices.append(el('div', 'pc-discount', d.discount ? `Save ${d.discount}` : ''));
   const priceRow = el('div', 'pc-price-row');
   if (d.price) priceRow.append(el('span', 'pc-price', d.price));
   if (d.old) priceRow.append(el('s', 'pc-old', d.old));
   prices.append(priceRow);
   const member = el('div', 'pc-member');
   if (d.member) {
-    member.append('Ưu đãi thành viên ');
+    member.append('Member price ');
     member.append(el('strong', '', d.member));
   }
   prices.append(member);
   prices.append(el('div', 'pc-installment', d.installment || ''));
   if (!d.price && d.note) prices.append(el('div', 'pc-note', d.note));
 
-  // hành động
+  // actions
   const actions = el('div', 'pc-actions');
   let target = null;
   if (d.learn) {
@@ -172,7 +183,7 @@ function buildCard(row) {
 
   li.append(badgeRow, title, meta, media, prices, actions);
 
-  // cả thẻ bấm được (trừ nút và link bên trong)
+  // the whole card is clickable (except the buttons and links inside it)
   if (target) {
     li.classList.add('is-clickable');
     li.addEventListener('click', (e) => {
@@ -183,40 +194,44 @@ function buildCard(row) {
 }
 
 /**
- * Carousel sản phẩm kiểu LG. Mỗi dòng của bảng = 1 thẻ: [ảnh | nội dung]
- * Ô nội dung, mỗi dòng một đoạn văn:
- *   Tên sản phẩm                      (đoạn không nhãn đầu tiên)
- *   Badge: Mới                        (tùy chọn)
- *   Mã: GR-X257BG
- *   Đánh giá: 4.5 (145)
- *   Giảm: 15.500.000 ₫
- *   Giá: 40.490.000 ₫
- *   Giá cũ: 55.990.000 ₫
- *   Thành viên: 39.680.200 ₫
- *   Trả góp: Chỉ 3.374.167đ/tháng (12 tháng) với 0% lãi suất
- *   [Tìm hiểu thêm](link)  và  **[Mua ngay](link)**  (link in đậm = nút Mua ngay)
- * Trường nào không cần thì bỏ dòng đó.
+ * LG-style product carousel. Each table row = 1 card: [image | content]
+ * Content cell, one paragraph per line:
+ *   Product name                      (the first paragraph without a label)
+ *   Badge: New                        (optional)
+ *   Model: GR-X257BG
+ *   Rating: 4.5 (145)
+ *   Discount: 15.500.000 ₫
+ *   Price: 40.490.000 ₫
+ *   Old price: 55.990.000 ₫
+ *   Member price: 39.680.200 ₫
+ *   Installment: Only 3.374.167 ₫/month (12 months) at 0% interest
+ *   [Learn more](link)  and  **[Buy now](link)**  (bold link = Buy now button)
+ * Leave out any line that is not needed. Labels used by older Vietnamese content are
+ * still accepted (see FIELDS).
  * @param {Element} block
  */
 export default function decorate(block) {
   const track = el('ul', 'product-carousel-track');
   [...block.children].forEach((row) => track.append(buildCard(row)));
 
-  // các trường có mặt ở ít nhất một thẻ -> CSS giữ chỗ để các thẻ thẳng hàng
+  // fields present on at least one card -> CSS reserves space so the cards line up
   ['badge', 'discount', 'member', 'installment', 'meta'].forEach((name) => {
     const selector = {
-      badge: '.pc-badge', discount: '.pc-discount:not(:empty)', member: '.pc-member:not(:empty)',
-      installment: '.pc-installment:not(:empty)', meta: '.pc-meta > *',
+      badge: '.pc-badge',
+      discount: '.pc-discount:not(:empty)',
+      member: '.pc-member:not(:empty)',
+      installment: '.pc-installment:not(:empty)',
+      meta: '.pc-meta > *',
     }[name];
     if (track.querySelector(selector)) block.classList.add(`has-${name}`);
   });
 
   const prev = el('button', 'product-carousel-prev');
   prev.type = 'button';
-  prev.setAttribute('aria-label', 'Sản phẩm trước');
+  prev.setAttribute('aria-label', 'Previous products');
   const next = el('button', 'product-carousel-next');
   next.type = 'button';
-  next.setAttribute('aria-label', 'Sản phẩm sau');
+  next.setAttribute('aria-label', 'Next products');
 
   const step = () => track.clientWidth * 0.8;
   prev.addEventListener('click', () => track.scrollBy({ left: -step(), behavior: 'smooth' }));
