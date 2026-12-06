@@ -56,7 +56,8 @@
         "product-carousel",
         "promo-banner",
         "tabs",
-        "header-menu"
+        "header-menu",
+        "footer-menu"
       ]
     }
   ]

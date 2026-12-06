@@ -1,71 +1,246 @@
 import { getMetadata } from '../../scripts/aem.js';
 import { loadFragment } from '../fragment/fragment.js';
 
+const TYPES = ['note', 'about', 'contact', 'column', 'heading', 'link', 'language', 'social', 'legal', 'copyright', 'badge'];
+
 const SOCIAL_ATTR = 'viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"';
 const SOCIAL_ICONS = {
   facebook: `<svg ${SOCIAL_ATTR}><path d="M13.5 21v-7.5H16l.5-3h-3V8.7c0-.9.3-1.5 1.6-1.5h1.5V4.5c-.3 0-1.2-.1-2.2-.1-2.3 0-3.9 1.4-3.9 4v2.1H8v3h2.5V21z"/></svg>`,
-  youtube: `<svg ${SOCIAL_ATTR}><path d="M21.6 7.2a2.5 2.5 0 0 0-1.8-1.8C18.2 5 12 5 12 5s-6.200 0-7.800.4A2.500 2.500 0 0 0 2.400 7.200C2 8.800 2 12 2 12s0 3.200.4 4.800a2.500 2.500 0 0 0 1.800 1.800C5.800 19 12 19 12 19s6.200 0 7.800-.4a2.500 2.500 0 0 0 1.800-1.800c.4-1.600.4-4.800.4-4.800s0-3.200-.4-4.800zM10 15V9l5.200 3z"/></svg>`,
-  instagram: `<svg ${SOCIAL_ATTR}><path d="M12 7.600A4.400 4.400 0 1 0 12 16.400 4.400 4.400 0 0 0 12 7.600zm0 7.200a2.800 2.800 0 1 1 0-5.600 2.800 2.800 0 0 1 0 5.600zM16.800 6.400a1 1 0 1 0 0 2 1 1 0 0 0 0-2zM12 3c-2.400 0-2.700 0-3.700.1-1 0-1.600.2-2.200.4-.7.300-1.200.6-1.700 1.100s-.8 1-1.100 1.700c-.2.600-.4 1.200-.4 2.200C2.800 9.500 2.800 9.800 2.800 12s0 2.600.1 3.700c0 1 .2 1.600.4 2.200.3.700.6 1.200 1.100 1.700s1 .8 1.700 1.100c.6.200 1.200.4 2.200.4 1 .1 1.300.1 3.700.1s2.700 0 3.700-.1c1 0 1.600-.2 2.200-.4.700-.3 1.200-.6 1.700-1.100s.8-1 1.100-1.700c.2-.6.400-1.200.4-2.200.1-1 .1-1.300.1-3.700s0-2.700-.1-3.700c0-1-.2-1.600-.4-2.200-.3-.7-.6-1.200-1.100-1.700s-1-.8-1.700-1.100c-.6-.2-1.200-.4-2.200-.4C14.700 3 14.400 3 12 3zm0 1.600c2.400 0 2.700 0 3.600.1.900 0 1.400.2 1.700.3.400.2.700.4 1 .7s.5.600.7 1c.1.300.3.800.3 1.700.1.900.1 1.200.1 3.600s0 2.700-.1 3.600c0 .9-.2 1.400-.3 1.700-.2.400-.4.700-.7 1s-.6.500-1 .7c-.3.100-.8.300-1.700.3-.9.100-1.200.1-3.600.1s-2.700 0-3.600-.1c-.9 0-1.400-.2-1.700-.3-.4-.2-.7-.4-1-.7s-.5-.6-.7-1c-.1-.3-.3-.8-.3-1.700-.1-.9-.1-1.200-.1-3.600s0-2.700.1-3.600c0-.9.2-1.400.3-1.700.2-.4.4-.7.7-1s.6-.5 1-.7c.3-.1.800-.3 1.700-.3.900-.1 1.200-.1 3.600-.1z"/></svg>`,
+  youtube: `<svg ${SOCIAL_ATTR}><path d="M21.6 7.2a2.5 2.5 0 0 0-1.8-1.8C18.2 5 12 5 12 5s-6.2 0-7.8.4A2.5 2.5 0 0 0 2.4 7.2C2 8.8 2 12 2 12s0 3.2.4 4.8a2.5 2.5 0 0 0 1.8 1.8C5.8 19 12 19 12 19s6.2 0 7.8-.4a2.5 2.5 0 0 0 1.8-1.8c.4-1.6.4-4.8.4-4.8s0-3.2-.4-4.8zM10 15V9l5.2 3z"/></svg>`,
+  instagram: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="5"/><circle cx="12" cy="12" r="3.6"/><circle cx="17" cy="7" r="1" fill="currentColor" stroke="none"/></svg>',
+  linkedin: `<svg ${SOCIAL_ATTR}><path d="M5.2 9.5h2.9V19H5.2zM6.6 5a1.7 1.7 0 1 1 0 3.400 1.700 1.700 0 0 1 0-3.400zM10 9.500h2.800v1.300c.4-.8 1.400-1.500 2.900-1.500 3 0 3.600 2 3.600 4.600V19h-2.900v-4.500c0-1.100 0-2.500-1.500-2.500s-1.700 1.200-1.700 2.400V19H10z"/></svg>`,
+  zalo: '<span class="footer-social-text" aria-hidden="true">Zalo</span>',
 };
 
-/**
- * Social links -> round icon buttons (matched by name or URL).
- * Links that can't be matched show their first letter instead.
- */
-function decorateSocial(footer) {
-  footer.querySelectorAll('.footer-legal ul').forEach((ul) => {
-    const links = [...ul.querySelectorAll(':scope > li > a')];
-    if (!links.length) return;
-    ul.classList.add('footer-social');
-    links.forEach((a) => {
-      const text = a.textContent.trim();
-      const key = `${a.getAttribute('href') || ''} ${text}`.toLowerCase();
-      const name = Object.keys(SOCIAL_ICONS).find((k) => key.includes(k));
-      a.className = 'footer-social-link';
-      a.setAttribute('aria-label', text);
-      a.title = text;
-      a.innerHTML = name
-        ? SOCIAL_ICONS[name]
-        : `<span class="footer-social-letter" aria-hidden="true">${text.charAt(0).toUpperCase()}</span>`;
-    });
-  });
+const GLOBE = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.500 2.600 3.700 5.600 3.700 9S14.500 18.400 12 21c-2.500-2.600-3.700-5.600-3.700-9S9.500 5.600 12 3z"/></svg>';
+const ARROW = '<svg viewBox="0 0 12 12" width="10" height="10" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M3 9l6-6M4 3h5v5"/></svg>';
+
+const el = (tag, className, text) => {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text !== undefined) node.textContent = text;
+  return node;
+};
+
+const normalize = (s) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd');
+
+/** Lets authors type "/terms", "https://...", "www.lg.com", "#", "mailto:..." */
+function toHref(value) {
+  const v = (value || '').trim();
+  if (!v) return '';
+  if (/^(https?:|mailto:|tel:|\/|#)/i.test(v)) return v;
+  if (/^www\./i.test(v)) return `https://${v}`;
+  return `/${v.replace(/^\/+/, '')}`;
 }
 
-/**
- * Identifies the 2 parts of the footer by CONTENT, not by horizontal rules
- * (section break) trong document /footer:
- *   - footer-links: the nested list (column heading -> links)
- *   - footer-legal: everything else (social links, copyright, terms)
- * @param {Element} fragment
- * @returns {Element[]} the rebuilt sections
- */
-function buildSections(fragment) {
-  const items = [...fragment.querySelectorAll('.default-content-wrapper')]
-    .flatMap((wrapper) => [...wrapper.children]);
-  const columns = items.find((el) => el.matches('ul, ol') && el.querySelector('ul, ol'));
-  const rest = items.filter((el) => el !== columns);
+function isExternal(href) {
+  try {
+    return /^https?:/i.test(href) && new URL(href, window.location.href).origin !== window.location.origin;
+  } catch (e) {
+    return false;
+  }
+}
 
-  const make = (name, els) => {
-    if (!els.length) return null;
-    const section = document.createElement('div');
-    section.className = `section ${name}`;
-    const wrapper = document.createElement('div');
-    wrapper.className = 'default-content-wrapper';
-    wrapper.append(...els);
-    section.append(wrapper);
-    return section;
+function makeLink(label, href, className = '') {
+  const a = el('a', className, label);
+  if (href) a.href = href;
+  if (isExternal(href)) {
+    a.target = '_blank';
+    a.rel = 'noopener noreferrer';
+    a.insertAdjacentHTML('beforeend', ARROW);
+  }
+  return a;
+}
+
+/** Each row of the footer-menu block is one item: [type, label, url, description, image] */
+function parseItems(block) {
+  return [...block.children].map((row) => {
+    const cells = [...row.children];
+    const text = (i) => cells[i]?.textContent.trim() || '';
+    const anchor = cells[2]?.querySelector('a');
+    const type = normalize(text(0));
+    return {
+      type: TYPES.includes(type) ? type : 'link',
+      label: text(1),
+      href: toHref(anchor?.getAttribute('href') || text(2)),
+      description: text(3),
+      picture: cells[4]?.querySelector('picture, img') || null,
+    };
+  }).filter((item) => item.label || item.description || item.picture || item.type === 'column');
+}
+
+/** Groups the flat rows: column > group (heading + links) */
+function buildModel(items) {
+  const model = {
+    notes: [], about: null, contacts: [], columns: [], language: null, socials: [], legal: [], copyright: [], badges: [],
   };
+  let column = null;
+  let group = null;
+  items.forEach((item) => {
+    switch (item.type) {
+      case 'note': model.notes.push(item); break;
+      case 'about': model.about = item; break;
+      case 'contact': model.contacts.push(item); break;
+      case 'language': model.language = item; break;
+      case 'social': model.socials.push(item); break;
+      case 'legal': model.legal.push(item); break;
+      case 'copyright': model.copyright.push(item); break;
+      case 'badge': model.badges.push(item); break;
+      case 'column':
+        column = [];
+        group = null;
+        model.columns.push(column);
+        break;
+      case 'heading':
+        if (!column) { column = []; model.columns.push(column); }
+        group = { title: item.label, links: [] };
+        column.push(group);
+        break;
+      default: // link
+        if (!column) { column = []; model.columns.push(column); }
+        if (!group) { group = { title: '', links: [] }; column.push(group); }
+        group.links.push(item);
+    }
+  });
+  return model;
+}
 
-  return [
-    make('footer-links', columns ? [columns] : []),
-    make('footer-legal', rest),
-  ].filter(Boolean);
+const desktop = window.matchMedia('(width >= 900px)');
+
+function buildColumns(columns) {
+  const wrap = el('div', 'footer-cols');
+  columns.forEach((column) => {
+    const col = el('div', 'footer-col');
+    column.forEach((group) => {
+      const section = el('section', 'footer-group');
+      const list = el('ul', 'footer-links');
+      group.links.forEach((link) => {
+        const li = el('li');
+        li.append(makeLink(link.label, link.href));
+        list.append(li);
+      });
+      if (group.title) {
+        const title = el('h3', 'footer-title');
+        const button = el('button', '', group.title);
+        button.type = 'button';
+        button.setAttribute('aria-expanded', 'false');
+        button.addEventListener('click', () => {
+          if (desktop.matches) return;
+          const open = button.getAttribute('aria-expanded') === 'true';
+          button.setAttribute('aria-expanded', String(!open));
+          section.classList.toggle('open', !open);
+        });
+        title.append(button);
+        section.append(title);
+      }
+      section.append(list);
+      col.append(section);
+    });
+    wrap.append(col);
+  });
+  return wrap;
+}
+
+function buildSocials(socials) {
+  const list = el('ul', 'footer-social');
+  socials.forEach((item) => {
+    const key = normalize(`${item.href} ${item.label}`);
+    const name = Object.keys(SOCIAL_ICONS).find((k) => key.includes(k));
+    const li = el('li');
+    const a = el('a', 'footer-social-link');
+    if (item.href) a.href = item.href;
+    a.target = '_blank';
+    a.rel = 'noopener noreferrer';
+    a.setAttribute('aria-label', item.label);
+    a.title = item.label;
+    a.innerHTML = name ? SOCIAL_ICONS[name] : `<span class="footer-social-text" aria-hidden="true">${item.label.charAt(0).toUpperCase()}</span>`;
+    li.append(a);
+    list.append(li);
+  });
+  return list;
+}
+
+function buildTop(model) {
+  const top = el('div', 'footer-top');
+
+  if (model.notes.length) {
+    const notes = el('div', 'footer-notes');
+    model.notes.forEach((n) => notes.append(el('p', '', n.label)));
+    top.append(notes);
+  }
+
+  if (model.about) {
+    const about = el('div', 'footer-about');
+    about.append(el('strong', '', model.about.label));
+    about.append(el('p', '', model.about.description));
+    if (model.about.href) about.append(makeLink('More', model.about.href, 'footer-more'));
+    top.append(about);
+  }
+
+  if (model.contacts.length) {
+    const contact = el('div', 'footer-contact');
+    model.contacts.forEach((c) => {
+      contact.append(c.href ? makeLink(c.label, c.href, 'footer-contact-link') : el('strong', '', c.label));
+    });
+    top.append(contact);
+  }
+
+  if (model.columns.length) top.append(buildColumns(model.columns));
+
+  if (model.language || model.socials.length) {
+    const meta = el('div', 'footer-meta');
+    if (model.language) {
+      const lang = makeLink(model.language.label, model.language.href, 'footer-language');
+      lang.insertAdjacentHTML('afterbegin', GLOBE);
+      meta.append(lang);
+    }
+    if (model.socials.length) meta.append(buildSocials(model.socials));
+    top.append(meta);
+  }
+  return top;
+}
+
+function buildBottom(model) {
+  if (!model.legal.length && !model.copyright.length && !model.badges.length) return null;
+  const bottom = el('div', 'footer-bottom');
+  const text = el('div', 'footer-bottom-text');
+
+  if (model.legal.length) {
+    const list = el('ul', 'footer-legal');
+    model.legal.forEach((item) => {
+      const li = el('li');
+      li.append(makeLink(item.label, item.href));
+      list.append(li);
+    });
+    text.append(list);
+  }
+  model.copyright.forEach((c) => {
+    const p = el('p', 'footer-copyright');
+    if (c.href) p.append(makeLink(c.label, c.href));
+    else p.textContent = c.label;
+    text.append(p);
+  });
+  bottom.append(text);
+
+  if (model.badges.length) {
+    const badges = el('div', 'footer-badges');
+    model.badges.forEach((b) => {
+      const a = el('a', 'footer-badge');
+      if (b.href) a.href = b.href;
+      a.setAttribute('aria-label', b.label);
+      if (b.picture) a.append(b.picture);
+      else a.textContent = b.label;
+      if (isExternal(b.href)) { a.target = '_blank'; a.rel = 'noopener noreferrer'; }
+      badges.append(a);
+    });
+    bottom.append(badges);
+  }
+  return bottom;
 }
 
 /**
- * Structure of the /footer document (only the order matters):
- *  1. A 2-level list: level 1 = column headings, level 2 = links
- *  2. Social links (a list of links), copyright, terms
+ * The footer reads its content from the /footer page, which holds ONE "Footer Menu" block:
+ * each row is one item (type, label, link, description, image).
  * @param {Element} block
  */
 export default async function decorate(block) {
@@ -73,33 +248,19 @@ export default async function decorate(block) {
   block.textContent = '';
   const footerPath = footerMeta ? new URL(footerMeta, window.location).pathname : '/footer';
   const fragment = await loadFragment(footerPath);
+  const menuBlock = fragment?.querySelector('.footer-menu');
 
-  const footer = document.createElement('div');
-  footer.append(...buildSections(fragment));
+  const footer = el('div', 'footer-wrap');
+  if (!menuBlock) {
+    // no Footer Menu block yet: show the raw content so authors can see and fix it
+    if (fragment) footer.append(...fragment.childNodes);
+    block.append(footer);
+    return;
+  }
 
-  decorateSocial(footer);
-
-  // column heading -> button (accordion on mobile, static heading on desktop)
-  footer.querySelectorAll('.footer-links .default-content-wrapper > ul > li').forEach((li) => {
-    const sub = li.querySelector(':scope > ul');
-    if (!sub) return;
-
-    const labelNodes = [...li.childNodes].filter((node) => node !== sub);
-    const label = labelNodes.map((node) => node.textContent).join('').trim();
-    labelNodes.forEach((node) => node.remove());
-
-    const title = document.createElement('button');
-    title.type = 'button';
-    title.className = 'footer-col-title';
-    title.textContent = label;
-    title.setAttribute('aria-expanded', 'false');
-    title.addEventListener('click', () => {
-      const open = title.getAttribute('aria-expanded') === 'true';
-      title.setAttribute('aria-expanded', String(!open));
-      li.classList.toggle('open', !open);
-    });
-    li.prepend(title);
-  });
-
+  const model = buildModel(parseItems(menuBlock));
+  footer.append(buildTop(model));
+  const bottom = buildBottom(model);
+  if (bottom) footer.append(bottom);
   block.append(footer);
 }

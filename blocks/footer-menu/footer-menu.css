@@ -1,0 +1,33 @@
+/* View while editing the /footer page: each item is a compact row, easy to select in Universal Editor */
+.footer-menu {
+  display: grid;
+  gap: 6px;
+  font-size: var(--body-font-size-s);
+}
+
+.footer-menu > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  align-items: center;
+  padding: 8px 12px;
+  border: 1px solid var(--border-color, #e5e5e5);
+  border-radius: var(--radius-s, 12px);
+  background: #fff;
+}
+
+.footer-menu > div > div {
+  margin: 0;
+}
+
+.footer-menu > div > div:first-child {
+  min-width: 96px;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--brand-color, #a50034);
+}
+
+.footer-menu img {
+  width: auto;
+  height: 32px;
+}

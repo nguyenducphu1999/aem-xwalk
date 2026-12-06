@@ -265,6 +265,104 @@
     ]
   },
   {
+    "id": "footer-item",
+    "fields": [
+      {
+        "component": "select",
+        "valueType": "string",
+        "name": "type",
+        "label": "Item type",
+        "value": "link",
+        "description": "The order of the items defines the structure: New column, then Column heading and Link",
+        "options": [
+          {
+            "name": "Top note",
+            "value": "note"
+          },
+          {
+            "name": "About (About LG...)",
+            "value": "about"
+          },
+          {
+            "name": "Contact (Phone, Email...)",
+            "value": "contact"
+          },
+          {
+            "name": "New column",
+            "value": "column"
+          },
+          {
+            "name": "Column heading",
+            "value": "heading"
+          },
+          {
+            "name": "Link",
+            "value": "link"
+          },
+          {
+            "name": "Language, country",
+            "value": "language"
+          },
+          {
+            "name": "Social link",
+            "value": "social"
+          },
+          {
+            "name": "Legal link (dark bar)",
+            "value": "legal"
+          },
+          {
+            "name": "Copyright, address (dark bar)",
+            "value": "copyright"
+          },
+          {
+            "name": "Badge, logo (dark bar)",
+            "value": "badge"
+          }
+        ]
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "label",
+        "label": "Display text",
+        "value": "",
+        "description": "Item name or line text. Social link: the network name (Facebook, YouTube, Instagram, LinkedIn, Zalo) so the icon is picked automatically"
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "url",
+        "label": "Link",
+        "value": "",
+        "description": "Type the link, e.g. /terms or https://www.facebook.com/lg. Leave empty if there is no link"
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "description",
+        "label": "Description",
+        "value": "",
+        "description": "About only: the description paragraph. The link of this item is shown as More"
+      },
+      {
+        "component": "reference",
+        "valueType": "string",
+        "name": "image",
+        "label": "Image",
+        "multi": false,
+        "description": "Badge, logo only"
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "imageAlt",
+        "label": "Image alt text",
+        "value": ""
+      }
+    ]
+  },
+  {
     "id": "fragment",
     "fields": [
       {
