@@ -70,7 +70,7 @@ function link(item, className) {
 
 function buildGallery(images, shareHref) {
   const wrap = el('section', 'pb-gallery');
-  wrap.setAttribute('aria-label', 'Bộ sưu tập ảnh');
+  wrap.setAttribute('aria-label', 'Image gallery');
   const track = el('div', 'pb-slides');
   const thumbs = el('ul', 'pb-thumbs');
   images.forEach((item, i) => {
@@ -84,7 +84,7 @@ function buildGallery(images, shareHref) {
     const li = el('li');
     const button = el('button');
     button.type = 'button';
-    button.setAttribute('aria-label', `Ảnh ${i + 1}`);
+    button.setAttribute('aria-label', `Image ${i + 1}`);
     if (img?.src) button.append(createOptimizedPicture(img.src, img.alt || '', false, [{ width: '160' }]));
     button.addEventListener('click', () => {
       track.scrollTo({ left: slide.offsetLeft - track.offsetLeft, behavior: 'smooth' });
@@ -98,11 +98,11 @@ function buildGallery(images, shareHref) {
   const nav = el('div', 'pb-gallery-nav');
   const prev = el('button', 'pb-prev');
   prev.type = 'button';
-  prev.setAttribute('aria-label', 'Ảnh trước');
+  prev.setAttribute('aria-label', 'Previous image');
   prev.innerHTML = ICONS.prev;
   const next = el('button', 'pb-next');
   next.type = 'button';
-  next.setAttribute('aria-label', 'Ảnh sau');
+  next.setAttribute('aria-label', 'Next image');
   next.innerHTML = ICONS.next;
   prev.addEventListener('click', () => go(-1));
   next.addEventListener('click', () => go(1));
@@ -118,14 +118,14 @@ function buildGallery(images, shareHref) {
 
   const share = el('button', 'pb-share');
   share.type = 'button';
-  share.innerHTML = `${ICONS.share}<span>Chia sẻ</span>`;
+  share.innerHTML = `${ICONS.share}<span>Share</span>`;
   share.addEventListener('click', async () => {
     const url = shareHref || window.location.href;
     try {
       if (navigator.share) await navigator.share({ url, title: document.title });
       else {
         await navigator.clipboard.writeText(url);
-        share.querySelector('span').textContent = 'Đã sao chép link';
+        share.querySelector('span').textContent = 'Link copied';
       }
     } catch (e) { /* user cancelled */ }
   });
@@ -213,7 +213,7 @@ function buildInstallment(items) {
   head.append(el('h2', '', main.label));
   const close = el('button', 'pb-dialog-close');
   close.type = 'button';
-  close.setAttribute('aria-label', 'Đóng');
+  close.setAttribute('aria-label', 'Close');
   close.innerHTML = ICONS.close;
   head.append(close);
   dialog.append(head);
@@ -223,13 +223,13 @@ function buildInstallment(items) {
   if (steps.length) {
     const ol = el('ol', 'pb-steps');
     steps.forEach((s) => ol.append(bind(s, el('li', '', s.label))));
-    body.append(el('h3', '', 'Các bước'), ol);
+    body.append(el('h3', '', 'Steps'), ol);
   }
   const terms = all(items, 'installment-term');
   if (terms.length) {
     const ul = el('ul', 'pb-terms');
     terms.forEach((t) => ul.append(bind(t, el('li', '', t.label))));
-    body.append(el('h3', '', 'Kỳ hạn'), ul);
+    body.append(el('h3', '', 'Terms'), ul);
   }
   const banks = all(items, 'installment-bank');
   if (banks.length) {
@@ -240,7 +240,7 @@ function buildInstallment(items) {
       else li.textContent = b.label;
       ul.append(bind(b, li));
     });
-    body.append(el('h3', '', 'Ngân hàng áp dụng'), ul);
+    body.append(el('h3', '', 'Participating banks'), ul);
   }
   all(items, 'installment-note').forEach((n) => body.append(bind(n, el('p', 'pb-note', n.label))));
   dialog.append(body);
@@ -263,7 +263,7 @@ function buildServices(items) {
     details.append(summary);
     const body = el('div', 'pb-service-body');
     if (s.description) body.append(el('p', '', s.description));
-    if (s.href) body.append(link({ label: 'Tìm hiểu thêm', href: s.href }, 'pb-more'));
+    if (s.href) body.append(link({ label: 'Learn more', href: s.href }, 'pb-more'));
     details.append(body);
     list.append(bind(s, details));
   });

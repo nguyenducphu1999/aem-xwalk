@@ -39,100 +39,100 @@
           "component": "select",
           "valueType": "string",
           "name": "type",
-          "label": "Loại mục",
+          "label": "Item type",
           "value": "feature",
-          "description": "Các mục cùng loại được gom lại; riêng tuỳ chọn thì đặt Tiêu đề nhóm trước, rồi các Tuỳ chọn",
+          "description": "Items of the same type are grouped together; for options, add the Option group title first, then its Options",
           "options": [
             {
-              "name": "Breadcrumb (đường dẫn)",
+              "name": "Breadcrumb",
               "value": "crumb"
             },
             {
-              "name": "Ảnh gallery",
+              "name": "Gallery image",
               "value": "image"
             },
             {
-              "name": "Tên sản phẩm",
+              "name": "Product name",
               "value": "title"
             },
             {
-              "name": "Mã model",
+              "name": "Model number",
               "value": "model"
             },
             {
-              "name": "Đánh giá sao",
+              "name": "Star rating",
               "value": "rating"
             },
             {
-              "name": "Tính năng chính (gạch đầu dòng)",
+              "name": "Key feature (bullet point)",
               "value": "feature"
             },
             {
-              "name": "Link (Tìm hiểu thêm, Thông số...)",
+              "name": "Link (Learn more, Specs...)",
               "value": "link"
             },
             {
-              "name": "Tiêu đề nhóm tuỳ chọn (Kích thước...)",
+              "name": "Option group title (Size...)",
               "value": "option-title"
             },
             {
-              "name": "Tuỳ chọn (48 inch, 55 inch...)",
+              "name": "Option (48 inch, 55 inch...)",
               "value": "option"
             },
             {
-              "name": "Giá hiện tại",
+              "name": "Current price",
               "value": "price"
             },
             {
-              "name": "Giá gốc",
+              "name": "Original price",
               "value": "old-price"
             },
             {
-              "name": "Nhãn giảm giá",
+              "name": "Discount label",
               "value": "discount"
             },
             {
-              "name": "Giá thành viên",
+              "name": "Member price",
               "value": "member"
             },
             {
-              "name": "Banner thành viên",
+              "name": "Member banner",
               "value": "member-banner"
             },
             {
-              "name": "Trả góp: nút mở",
+              "name": "Installment: open button",
               "value": "installment"
             },
             {
-              "name": "Trả góp: bước",
+              "name": "Installment: step",
               "value": "installment-step"
             },
             {
-              "name": "Trả góp: kỳ hạn",
+              "name": "Installment: term",
               "value": "installment-term"
             },
             {
-              "name": "Trả góp: ngân hàng",
+              "name": "Installment: bank",
               "value": "installment-bank"
             },
             {
-              "name": "Trả góp: ghi chú",
+              "name": "Installment: note",
               "value": "installment-note"
             },
             {
-              "name": "Dịch vụ (bảo hành, lắp đặt...)",
+              "name": "Service (warranty, installation...)",
               "value": "service"
             },
             {
-              "name": "Giao hàng",
+              "name": "Delivery",
               "value": "delivery"
             },
             {
-              "name": "Nút chính (Mua ngay)",
+              "name": "Primary button (Buy now)",
               "value": "cta-primary"
             },
             {
-              "name": "Nút phụ (Thêm vào giỏ)",
+              "name": "Secondary button (Add to cart)",
               "value": "cta-secondary"
             }
           ]
@@ -141,47 +141,47 @@
           "component": "text",
           "valueType": "string",
           "name": "label",
-          "label": "Chữ hiển thị",
+          "label": "Display text",
           "value": "",
-          "description": "Nội dung chính của mục (tên, giá, tiêu đề dịch vụ, tên bước...)"
+          "description": "Main text of the item (name, price, service title, step name...)"
         },
         {
           "component": "text",
           "valueType": "string",
           "name": "url",
-          "label": "Đường link",
+          "label": "Link",
           "value": "",
-          "description": "Gõ đường link, ví dụ /vn/tv-va-loa-thanh/ hoặc https://... Tuỳ chọn: link tới trang sản phẩm của kích thước đó"
+          "description": "Type the link, e.g. /vn/tv-va-loa-thanh/ or https://... Option: link to the product page for that size"
         },
         {
           "component": "text",
           "valueType": "string",
           "name": "value",
-          "label": "Giá trị phụ",
+          "label": "Secondary value",
           "value": "",
-          "description": "Tuỳ chọn: gõ selected cho tuỳ chọn đang chọn. Dịch vụ: giá hoặc Miễn phí. Giá thành viên: số tiền"
+          "description": "Option: type selected for the currently selected option. Service: the price or Free. Member price: the amount"
         },
         {
           "component": "text",
           "valueType": "string",
           "name": "description",
-          "label": "Mô tả",
+          "label": "Description",
           "value": "",
-          "description": "Đánh giá: số lượt đánh giá. Giá: ghi chú dưới giá. Dịch vụ, giao hàng, banner, trả góp: nội dung mô tả"
+          "description": "Rating: the number of reviews. Price: a note below the price. Service, delivery, banner, installment: the description text"
         },
         {
           "component": "reference",
           "valueType": "string",
           "name": "image",
-          "label": "Ảnh",
+          "label": "Image",
           "multi": false,
-          "description": "Ảnh gallery hoặc logo ngân hàng"
+          "description": "Gallery image or bank logo"
         },
         {
           "component": "text",
           "valueType": "string",
           "name": "imageAlt",
-          "label": "Mô tả ảnh",
+          "label": "Image alt text",
           "value": ""
         }
       ]

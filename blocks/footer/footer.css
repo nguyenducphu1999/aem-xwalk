@@ -53,12 +53,6 @@ footer .footer-contact {
   border-top: 1px solid var(--ft-line);
 }
 
-footer .footer-notes + .footer-about,
-footer .footer-notes + .footer-contact,
-footer .footer-notes + .footer-cols {
-  border-top: 1px solid var(--ft-line);
-}
-
 footer .footer-about {
   display: flex;
   flex-wrap: wrap;
@@ -148,6 +142,10 @@ footer .footer-group.open .footer-links {
 
 footer .footer-group:not(:has(.footer-title)) .footer-links {
   display: block;
+}
+
+footer .footer-copyright a {
+  text-decoration: underline;
 }
 
 footer .footer-links a {
@@ -244,10 +242,6 @@ footer .footer-legal li:not(:last-child)::after {
 footer .footer-copyright {
   color: #d6d6d8;
   font-size: 13px;
-}
-
-footer .footer-copyright a {
-  text-decoration: underline;
 }
 
 footer .footer-badges {

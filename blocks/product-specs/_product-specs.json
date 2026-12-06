@@ -39,35 +39,35 @@
           "component": "select",
           "valueType": "string",
           "name": "type",
-          "label": "Loại mục",
+          "label": "Item type",
           "value": "spec",
           "options": [
             {
-              "name": "Nhóm thông số",
+              "name": "Spec group",
               "value": "group"
             },
             {
-              "name": "Thông số",
+              "name": "Spec",
               "value": "spec"
             }
           ],
-          "description": "Nhóm mở một khối mới, các Thông số sau đó thuộc nhóm đó"
+          "description": "A group starts a new section; the Specs after it belong to that group"
         },
         {
           "component": "text",
           "valueType": "string",
           "name": "label",
-          "label": "Tên",
+          "label": "Name",
           "value": "",
-          "description": "Tên nhóm hoặc tên thông số"
+          "description": "Group name or spec name"
         },
         {
           "component": "text",
           "valueType": "string",
           "name": "value",
-          "label": "Giá trị",
+          "label": "Value",
           "value": "",
-          "description": "Giá trị của thông số (bỏ trống với nhóm)"
+          "description": "The spec value (leave empty for a group)"
         }
       ]
     }
