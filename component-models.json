@@ -588,6 +588,160 @@
     ]
   },
   {
+    "id": "buy-item",
+    "fields": [
+      {
+        "component": "select",
+        "valueType": "string",
+        "name": "type",
+        "label": "Item type",
+        "value": "feature",
+        "description": "Items of the same type are grouped together; for options, add the Option group title first, then its Options",
+        "options": [
+          {
+            "name": "Breadcrumb",
+            "value": "crumb"
+          },
+          {
+            "name": "Gallery image",
+            "value": "image"
+          },
+          {
+            "name": "Product name",
+            "value": "title"
+          },
+          {
+            "name": "Model number",
+            "value": "model"
+          },
+          {
+            "name": "Star rating",
+            "value": "rating"
+          },
+          {
+            "name": "Key feature (bullet point)",
+            "value": "feature"
+          },
+          {
+            "name": "Link (Learn more, Specs...)",
+            "value": "link"
+          },
+          {
+            "name": "Option group title (Size...)",
+            "value": "option-title"
+          },
+          {
+            "name": "Option (48 inch, 55 inch...)",
+            "value": "option"
+          },
+          {
+            "name": "Current price",
+            "value": "price"
+          },
+          {
+            "name": "Original price",
+            "value": "old-price"
+          },
+          {
+            "name": "Discount label",
+            "value": "discount"
+          },
+          {
+            "name": "Member price",
+            "value": "member"
+          },
+          {
+            "name": "Member banner",
+            "value": "member-banner"
+          },
+          {
+            "name": "Installment: open button",
+            "value": "installment"
+          },
+          {
+            "name": "Installment: step",
+            "value": "installment-step"
+          },
+          {
+            "name": "Installment: term",
+            "value": "installment-term"
+          },
+          {
+            "name": "Installment: bank",
+            "value": "installment-bank"
+          },
+          {
+            "name": "Installment: note",
+            "value": "installment-note"
+          },
+          {
+            "name": "Service (warranty, installation...)",
+            "value": "service"
+          },
+          {
+            "name": "Delivery",
+            "value": "delivery"
+          },
+          {
+            "name": "Primary button (Buy now)",
+            "value": "cta-primary"
+          },
+          {
+            "name": "Secondary button (Add to cart)",
+            "value": "cta-secondary"
+          }
+        ]
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "label",
+        "label": "Display text",
+        "value": "",
+        "description": "Main text of the item (name, price, service title, step name...)"
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "url",
+        "label": "Link",
+        "value": "",
+        "description": "Type the link, e.g. /vn/tv-va-loa-thanh/ or https://... Option: link to the product page for that size"
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "value",
+        "label": "Secondary value",
+        "value": "",
+        "description": "Option: type selected for the currently selected option. Service: the price or Free. Member price: the amount"
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "description",
+        "label": "Description",
+        "value": "",
+        "description": "Rating: the number of reviews. Price: a note below the price. Service, delivery, banner, installment: the description text"
+      },
+      {
+        "component": "reference",
+        "valueType": "string",
+        "name": "image",
+        "label": "Image",
+        "multi": false,
+        "description": "Gallery image or bank logo"
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "imageAlt",
+        "label": "Image alt text",
+        "value": ""
+      }
+    ]
+  },
+  {
     "id": "product",
     "fields": [
       {
@@ -611,6 +765,45 @@
         "label": "Details",
         "valueType": "string",
         "description": "One paragraph per line: product name; Badge:, Model:, Rating: 4.5 (145), Discount:, Price:, Old price:, Member price:, Installment:; plain link = Learn more; bold link = Buy now"
+      }
+    ]
+  },
+  {
+    "id": "spec-item",
+    "fields": [
+      {
+        "component": "select",
+        "valueType": "string",
+        "name": "type",
+        "label": "Item type",
+        "value": "spec",
+        "options": [
+          {
+            "name": "Spec group",
+            "value": "group"
+          },
+          {
+            "name": "Spec",
+            "value": "spec"
+          }
+        ],
+        "description": "A group starts a new section; the Specs after it belong to that group"
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "label",
+        "label": "Name",
+        "value": "",
+        "description": "Group name or spec name"
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "value",
+        "label": "Value",
+        "value": "",
+        "description": "The spec value (leave empty for a group)"
       }
     ]
   },

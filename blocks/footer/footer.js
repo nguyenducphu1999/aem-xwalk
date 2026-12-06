@@ -72,7 +72,15 @@ function parseItems(block) {
 /** Groups the flat rows: column > group (heading + links) */
 function buildModel(items) {
   const model = {
-    notes: [], about: null, contacts: [], columns: [], language: null, socials: [], legal: [], copyright: [], badges: [],
+    notes: [],
+    about: null,
+    contacts: [],
+    columns: [],
+    language: null,
+    socials: [],
+    legal: [],
+    copyright: [],
+    badges: [],
   };
   let column = null;
   let group = null;
