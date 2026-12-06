@@ -21,7 +21,8 @@
       "product-carousel",
       "promo-banner",
       "tabs",
-      "header-menu"
+      "header-menu",
+      "footer-menu"
     ]
   },
   {
@@ -55,6 +56,12 @@
       "image",
       "button",
       "title"
+    ]
+  },
+  {
+    "id": "footer-menu",
+    "components": [
+      "footer-item"
     ]
   },
   {
