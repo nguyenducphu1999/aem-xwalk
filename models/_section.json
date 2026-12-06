@@ -57,7 +57,9 @@
         "promo-banner",
         "tabs",
         "header-menu",
-        "footer-menu"
+        "footer-menu",
+        "product-buy",
+        "product-specs"
       ]
     }
   ]

@@ -22,7 +22,9 @@
       "promo-banner",
       "tabs",
       "header-menu",
-      "footer-menu"
+      "footer-menu",
+      "product-buy",
+      "product-specs"
     ]
   },
   {
@@ -71,9 +73,21 @@
     ]
   },
   {
+    "id": "product-buy",
+    "components": [
+      "buy-item"
+    ]
+  },
+  {
     "id": "product-carousel",
     "components": [
       "product"
+    ]
+  },
+  {
+    "id": "product-specs",
+    "components": [
+      "spec-item"
     ]
   },
   {
