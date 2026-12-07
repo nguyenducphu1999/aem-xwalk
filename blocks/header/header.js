@@ -233,16 +233,19 @@ function buildPanel(top) {
     top.promos.forEach((promo) => {
       const a = el('a', 'nav-promo');
       if (promo.href) a.href = promo.href;
-      const text = el('span', 'nav-promo-text');
-      const title = el('strong');
-      title.textContent = promo.label;
-      text.append(title);
-      if (promo.description) {
-        const sub = el('small');
-        sub.textContent = promo.description;
-        text.append(sub);
+      if (promo.label || promo.description) {
+        const text = el('span', 'nav-promo-text');
+        const title = el('strong');
+        title.textContent = promo.label;
+        text.append(title);
+        if (promo.description) {
+          const sub = el('small');
+          sub.textContent = promo.description;
+          text.append(sub);
+        }
+        a.append(text);
+        a.classList.add('has-text');
       }
-      a.append(text);
       if (promo.picture) {
         const media = el('span', 'nav-promo-media');
         media.append(promo.picture);
@@ -319,7 +322,6 @@ function buildNav(model) {
     const icon = toolIcon(item);
     if (icon) {
       a.classList.add('nav-tool-icon');
-      if (icon === ICONS.search) a.classList.add('nav-tool-search');
       a.setAttribute('aria-label', item.label);
       a.title = item.label;
       a.innerHTML = `${icon}<span class="nav-tool-label">${item.label}</span>`;
