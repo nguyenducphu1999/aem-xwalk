@@ -52,6 +52,15 @@ function makeLink(label, href, className = '') {
   return a;
 }
 
+/** Splits a cell into lines at paragraph and <br> boundaries, so no text is lost or flattened */
+function cellLines(cell) {
+  if (!cell) return [];
+  const html = cell.innerHTML.replace(/<\/(p|div|li)>|<br\s*\/?>/gi, '\n');
+  const tmp = document.createElement('div');
+  tmp.innerHTML = html;
+  return tmp.textContent.split(/\n+/).map((l) => l.trim()).filter(Boolean);
+}
+
 /** Each row of the footer-menu block is one item: [type, label, url, description, image] */
 function parseItems(block) {
   return [...block.children].map((row) => {
@@ -59,11 +68,14 @@ function parseItems(block) {
     const text = (i) => cells[i]?.textContent.trim() || '';
     const anchor = cells[2]?.querySelector('a');
     const type = normalize(text(0));
+    // description may be several paragraphs (or lines): keep each one, do not flatten them
+    const lines = cellLines(cells[3]);
     return {
       type: TYPES.includes(type) ? type : 'link',
       label: text(1),
       href: toHref(anchor?.getAttribute('href') || text(2)),
-      description: text(3),
+      description: lines.join(' '),
+      lines,
       picture: cells[4]?.querySelector('picture, img') || null,
     };
   }).filter((item) => item.label || item.description || item.picture || item.type === 'column');
@@ -180,15 +192,21 @@ function buildTop(model) {
   if (model.about) {
     const about = el('div', 'footer-about');
     about.append(el('strong', '', model.about.label));
-    about.append(el('p', '', model.about.description));
-    if (model.about.href) about.append(makeLink('More', model.about.href, 'footer-more'));
+    const body = el('div', 'footer-about-text');
+    (model.about.lines.length ? model.about.lines : [model.about.description])
+      .filter(Boolean).forEach((line) => body.append(el('p', '', line)));
+    about.append(body);
+    if (model.about.href) about.append(makeLink('Thêm', model.about.href, 'footer-more'));
     top.append(about);
   }
 
   if (model.contacts.length) {
     const contact = el('div', 'footer-contact');
     model.contacts.forEach((c) => {
-      contact.append(c.href ? makeLink(c.label, c.href, 'footer-contact-link') : el('strong', '', c.label));
+      const item = el('div', 'footer-contact-item');
+      item.append(c.href ? makeLink(c.label, c.href, 'footer-contact-link') : el('strong', '', c.label));
+      c.lines.forEach((line) => item.append(el('p', 'footer-contact-line', line)));
+      contact.append(item);
     });
     top.append(contact);
   }
@@ -236,8 +254,11 @@ function buildBottom(model) {
       const a = el('a', 'footer-badge');
       if (b.href) a.href = b.href;
       a.setAttribute('aria-label', b.label);
-      if (b.picture) a.append(b.picture);
-      else a.textContent = b.label;
+      if (b.picture) {
+        a.append(b.picture);
+        // keep the text next to the logo, do not drop it
+        if (b.label) a.append(el('span', 'footer-badge-label', b.label));
+      } else a.textContent = b.label;
       if (isExternal(b.href)) { a.target = '_blank'; a.rel = 'noopener noreferrer'; }
       badges.append(a);
     });
@@ -247,7 +268,7 @@ function buildBottom(model) {
 }
 
 /**
- * The footer reads its content from the /footer page, which holds ONE "Footer Menu" block:
+ * The footer reads its content from the /footer page. That page holds ONE "Footer Menu" block:
  * each row is one item (type, label, link, description, image).
  * @param {Element} block
  */
@@ -260,7 +281,7 @@ export default async function decorate(block) {
 
   const footer = el('div', 'footer-wrap');
   if (!menuBlock) {
-    // no Footer Menu block yet: show the raw content so authors can see and fix it
+    // no Footer Menu block yet: show the content as is so authors can see and edit it
     if (fragment) footer.append(...fragment.childNodes);
     block.append(footer);
     return;

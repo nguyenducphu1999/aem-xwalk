@@ -1,4 +1,4 @@
-/* LG-style footer v3: content authored in the "Footer Menu" block on the /footer page */
+/* LG-style footer v3: content entered in the "Footer Menu" block on the /footer page */
 
 footer {
   --ft-ink: #2f3033;
@@ -53,6 +53,12 @@ footer .footer-contact {
   border-top: 1px solid var(--ft-line);
 }
 
+footer .footer-notes + .footer-about,
+footer .footer-notes + .footer-contact,
+footer .footer-notes + .footer-cols {
+  border-top: 1px solid var(--ft-line);
+}
+
 footer .footer-about {
   display: flex;
   flex-wrap: wrap;
@@ -60,13 +66,13 @@ footer .footer-about {
   gap: 4px 24px;
 }
 
-footer .footer-about p {
+footer .footer-about-text {
   flex: 1 1 320px;
-  display: -webkit-box;
-  overflow: hidden;
-  -webkit-line-clamp: 1;
-  -webkit-box-orient: vertical;
   color: var(--ft-muted);
+}
+
+footer .footer-about-text p + p {
+  margin-top: 8px;
 }
 
 footer .footer-more,
@@ -79,7 +85,18 @@ footer .footer-contact-link {
 footer .footer-contact {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px 48px;
+  gap: 16px 48px;
+}
+
+footer .footer-contact-item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+footer .footer-contact-line {
+  color: var(--ft-muted);
+  font-size: 14px;
 }
 
 /* link columns (mobile = accordion) */
@@ -144,10 +161,6 @@ footer .footer-group:not(:has(.footer-title)) .footer-links {
   display: block;
 }
 
-footer .footer-copyright a {
-  text-decoration: underline;
-}
-
 footer .footer-links a {
   display: inline-flex;
   align-items: center;
@@ -161,7 +174,7 @@ footer .footer-legal a:hover {
   text-decoration: underline;
 }
 
-/* language + social links */
+/* language + social networks */
 footer .footer-meta {
   display: flex;
   flex-wrap: wrap;
@@ -244,16 +257,34 @@ footer .footer-copyright {
   font-size: 13px;
 }
 
+footer .footer-copyright a {
+  text-decoration: underline;
+}
+
 footer .footer-badges {
   display: flex;
   flex-wrap: wrap;
   gap: 12px;
 }
 
-footer .footer-badge,
+footer .footer-badge {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+  max-width: 220px;
+}
+
 footer .footer-badge picture,
 footer .footer-badge img {
   display: block;
+}
+
+footer .footer-badge-label {
+  color: #d6d6d8;
+  font-size: 13px;
+  line-height: 1.4;
+  text-align: right;
 }
 
 footer .footer-badge img {
