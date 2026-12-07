@@ -1,4 +1,4 @@
-/* View while editing the /footer page: each item is a compact row, easy to select in Universal Editor */
+/* View when editing the /footer page: each item is one compact row, easy to select in Universal Editor */
 .footer-menu {
   display: grid;
   gap: 6px;
