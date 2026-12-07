@@ -1,4 +1,4 @@
-/* View while editing the /nav page: each item is a compact row, easy to select in Universal Editor */
+/* View when editing the /nav page: each item is one compact row, easy to select in Universal Editor */
 .header-menu {
   display: grid;
   gap: 6px;

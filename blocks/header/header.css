@@ -1,4 +1,4 @@
-/* LG-style header v3: mega menu, content authored in the "Header Menu" block on the /nav page */
+/* LG-style header v3: mega menu, content entered in the "Header Menu" block on the /nav page */
 
 header {
   --nav-ink: #1d1d1f;
@@ -89,10 +89,6 @@ header .nav-announce button {
   cursor: pointer;
 }
 
-header .is-external svg {
-  flex: none;
-}
-
 header .nav-announce button svg {
   width: 16px;
   height: 16px;
@@ -147,16 +143,8 @@ header .nav-hamburger-icon::before { top: -7px; }
 header .nav-hamburger-icon::after { top: 7px; }
 
 header nav[aria-expanded='true'] .nav-hamburger-icon { background: transparent; }
-
-header nav[aria-expanded='true'] .nav-hamburger-icon::before {
-  top: 0;
-  transform: rotate(45deg);
-}
-
-header nav[aria-expanded='true'] .nav-hamburger-icon::after {
-  top: 0;
-  transform: rotate(-45deg);
-}
+header nav[aria-expanded='true'] .nav-hamburger-icon::before { top: 0; transform: rotate(45deg); }
+header nav[aria-expanded='true'] .nav-hamburger-icon::after { top: 0; transform: rotate(-45deg); }
 
 header .nav-brand {
   grid-area: brand;
@@ -206,7 +194,7 @@ header .nav-tool-label {
   clip-path: inset(50%);
 }
 
-/* menu and utility links: hidden on mobile until opened */
+/* menu and utility links: hidden on mobile until the menu is opened */
 header .nav-menu,
 header .nav-utility {
   display: none;
@@ -321,6 +309,10 @@ header .nav-badge {
   letter-spacing: 0.02em;
 }
 
+header .is-external svg {
+  flex: none;
+}
+
 header .nav-promos {
   display: grid;
   gap: 12px;
@@ -329,43 +321,66 @@ header .nav-promos {
 
 header .nav-promo {
   position: relative;
-  display: grid;
-  grid-template-columns: 1fr 42%;
-  align-items: stretch;
-  min-height: 90px;
+  display: flex;
+  align-items: flex-end;
+  min-height: 130px;
   overflow: hidden;
   border-radius: var(--radius-s, 12px);
-  background: #fff;
+  background: #2b2b2b;
 }
 
-header .nav-promo-text {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 4px;
-  padding: 12px 16px;
+/* the image covers the whole card, whatever the size of the uploaded file */
+header .nav-promo-media {
+  position: absolute;
+  inset: 0;
+  display: block;
 }
 
-header .nav-promo-text strong {
-  font-size: var(--body-font-size-m);
-  line-height: 1.3;
-}
-
-header .nav-promo-text small {
-  color: var(--nav-muted);
-  font-size: var(--body-font-size-xs);
-}
-
-header .nav-promo-media,
-header .nav-promo-media picture,
-header .nav-promo-media img {
+header .nav-promo-media picture {
   display: block;
   width: 100%;
   height: 100%;
 }
 
 header .nav-promo-media img {
+  display: block;
+  width: 100%;
+  height: 100%;
   object-fit: cover;
+}
+
+/* dark gradient keeps the text readable on any photo */
+header .nav-promo.has-text::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(90deg, rgb(0 0 0 / 65%) 0%, rgb(0 0 0 / 35%) 55%, rgb(0 0 0 / 0%) 100%);
+  pointer-events: none;
+}
+
+/* text sits on top of the image */
+header .nav-promo-text {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 4px;
+  max-width: 70%;
+  padding: 14px 16px;
+  color: #fff;
+}
+
+header .nav-promo-text strong {
+  font-size: var(--body-font-size-m);
+  line-height: 1.3;
+  color: #fff;
+}
+
+header .nav-promo-text small {
+  color: rgb(255 255 255 / 85%);
+  font-size: var(--body-font-size-xs);
 }
 
 /* ---------- desktop ---------- */
@@ -417,6 +432,10 @@ header .nav-promo-media img {
     gap: 4px;
   }
 
+  header .nav-utility a:hover {
+    text-decoration: underline;
+  }
+
   header .nav-menu > li {
     border: 0;
   }
@@ -431,24 +450,20 @@ header .nav-promo-media img {
     white-space: nowrap;
   }
 
-  header .nav-utility a:hover {
-    text-decoration: underline;
-  }
-
   header .nav-drop > a::after {
     display: none;
   }
 
   header .nav-menu > li > a:hover,
-  header .nav-menu > .nav-drop[aria-expanded='true'] > a {
+  header .nav-drop[aria-expanded='true'] > a {
     color: var(--nav-ink);
   }
 
-  header .nav-menu > .nav-drop[aria-expanded='true'] > a {
+  header .nav-drop[aria-expanded='true'] > a {
     font-weight: 700;
   }
 
-  header .nav-menu > .nav-drop[aria-expanded='true'] > a::before {
+  header .nav-drop[aria-expanded='true'] > a::before {
     position: absolute;
     right: 0;
     bottom: 8px;
@@ -462,8 +477,8 @@ header .nav-promo-media img {
     gap: 12px;
   }
 
-  /* pill-shaped search box */
-  header .nav-tool-icon.nav-tool-search {
+  /* pill-shaped search field */
+  header .nav-tool-icon[aria-label*='ìm' i] {
     justify-content: start;
     grid-auto-flow: column;
     gap: 10px;
@@ -474,12 +489,12 @@ header .nav-promo-media img {
     font-size: var(--body-font-size-s);
   }
 
-  header .nav-tool-icon.nav-tool-search svg {
+  header .nav-tool-icon[aria-label*='ìm' i] svg {
     width: 20px;
     height: 20px;
   }
 
-  header .nav-tool-icon.nav-tool-search .nav-tool-label {
+  header .nav-tool-icon[aria-label*='ìm' i] .nav-tool-label {
     position: static;
     width: auto;
     height: auto;
