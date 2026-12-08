@@ -240,7 +240,7 @@ function buildPanel(top) {
         text.append(title);
         if (promo.description) {
           const sub = el('small');
-          sub.textContent = promo.description;
+          sub.innerHTML = promo.description;
           text.append(sub);
         }
         a.append(text);
