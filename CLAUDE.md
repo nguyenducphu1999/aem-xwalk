@@ -24,7 +24,7 @@ General project instructions (EDS conventions, code style, block structure, publ
 - `fstab.yaml` mounts `/` to an AEM Cloud Service author (`markup` type). Content is authored in Universal Editor, not in Google Docs or SharePoint.
 
 ### Decoration and Universal Editor instrumentation
-- When a block rebuilds its DOM, it must keep the Universal Editor `data-aue-*` and `data-richtext-*` attributes by calling `moveInstrumentation(from, to)` from `scripts/scripts.js`. Otherwise editing in UE breaks for those elements. `cards`, `carousel`, `tabs`, `category-tiles`, `product-carousel` and `promo-banner` are working examples.
+- When a block rebuilds its DOM, it must keep the Universal Editor `data-aue-*` and `data-richtext-*` attributes by calling `moveInstrumentation(from, to)` from `scripts/scripts.js`. Otherwise editing in UE breaks for those elements. `cards`, `hero`, `tabs`, `category-tiles` and `promo-banner` are working examples.
 - `scripts/editor-support.js` re-decorates content in place when UE sends a content patch: sanitizes it with DOMPurify, then replaces the main, block or section and calls `decorateMain`, `decorateBlock` and `loadBlock` again. Block `decorate()` functions therefore have to be safe to run again on fresh markup. `editor-support-rte.js` handles richtext instrumentation.
 - `decorateButtons` in `scripts.js` turns a link into a button only when it is the only content of its paragraph **and** is wrapped in bold/italic: `strong` → `.primary`, `em` → `.secondary`, both → `.accent`.
 - The page language is hard-coded to Vietnamese (`document.documentElement.lang = 'vi'` in `loadEager`).

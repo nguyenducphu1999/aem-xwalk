@@ -31,3 +31,16 @@
   width: auto;
   height: 32px;
 }
+
+/* a row that misses a required field (see footer-menu.js) */
+.footer-menu > div.has-warning {
+  border-color: #d93025;
+  background: #fdecea;
+}
+
+.footer-menu > div.has-warning::after {
+  flex-basis: 100%;
+  color: #d93025;
+  font-weight: 700;
+  content: attr(data-warning);
+}

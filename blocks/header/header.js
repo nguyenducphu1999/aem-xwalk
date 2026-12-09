@@ -17,7 +17,22 @@ const ICONS = {
   arrow: '<svg viewBox="0 0 12 12" width="10" height="10" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M3 9l6-6M4 3h5v5"/></svg>',
 };
 
-const TYPES = ['brand', 'announcement', 'utility', 'tool', 'top', 'side', 'column', 'heading', 'link', 'promo'];
+// fields shown for each item type, mirroring the "condition" rules in
+// blocks/header-menu/_header-menu.json.
+// Universal Editor only hides a field, it keeps its old value, so hidden fields are ignored here.
+const FIELDS = {
+  brand: ['url', 'image'],
+  announcement: ['label', 'url', 'badge', 'description', 'image', 'newTab'],
+  utility: ['label', 'url', 'newTab'],
+  tool: ['label', 'url', 'newTab'],
+  top: ['label', 'url', 'newTab'],
+  side: ['label'],
+  column: ['label'],
+  heading: ['label'],
+  link: ['label', 'badge', 'linkUrl', 'newTab'],
+  promo: ['label', 'url', 'description', 'image', 'newTab'],
+};
+const TYPES = Object.keys(FIELDS);
 
 const el = (tag, className, html) => {
   const node = document.createElement(tag);
@@ -37,31 +52,66 @@ function toHref(value) {
   return `/${v.replace(/^\/+/, '')}`;
 }
 
-function isExternal(href) {
-  try {
-    return new URL(href, window.location.href).origin !== window.location.origin
-      && /^https?:/i.test(href);
-  } catch (e) {
-    return false;
-  }
+const rawLink = (cell) => cell?.querySelector('a')?.getAttribute('href') || cell?.textContent.trim() || '';
+
+/** Logs an authoring problem so it can be found in the browser console */
+function warn(item, message) {
+  // eslint-disable-next-line no-console
+  console.warn(`[header] ${item.type} "${item.label || '(no text)'}": ${message}`);
 }
 
-/** Each row of the header-menu block is one item: [type, label, url, badge, description, image] */
+/**
+ * Lists the required fields an item is missing.
+ * Also used by the header-menu block to show the warnings while authors edit /nav.
+ */
+export function findProblems(item) {
+  const problems = [];
+  if (item.type === 'link') {
+    if (!item.label) problems.push('missing Display text');
+    if (!item.href) problems.push('missing Link');
+  }
+  if (item.type === 'promo') {
+    const img = item.picture?.tagName === 'IMG' ? item.picture : item.picture?.querySelector('img');
+    if (!img) problems.push('missing Image');
+    else if (!img.alt) problems.push('missing Image alt text');
+  }
+  return problems;
+}
+
+function validate(item) {
+  findProblems(item).forEach((m) => warn(item, m));
+  return item;
+}
+
+/**
+ * Each row of the header-menu block is one item:
+ * [type, label, url, badge, description, image(+alt), linkUrl, newTab]
+ * Type "link" keeps its URL in linkUrl (required); every other type uses url.
+ */
+export function parseRow(row) {
+  const cells = [...row.children];
+  const text = (i) => cells[i]?.textContent.trim() || '';
+  const raw = normalize(text(0));
+  const type = TYPES.includes(raw) ? raw : 'link';
+  const has = (field) => FIELDS[type].includes(field);
+  let href = '';
+  // a Link keeps its URL in linkUrl; items created before that field existed used url
+  if (has('linkUrl')) href = rawLink(cells[6]) || rawLink(cells[2]);
+  else if (has('url')) href = rawLink(cells[2]);
+  return {
+    type,
+    label: has('label') ? text(1) : '',
+    href: toHref(href),
+    badge: has('badge') ? text(3) : '',
+    description: has('description') ? text(4) : '',
+    picture: has('image') ? cells[5]?.querySelector('picture, img') || null : null,
+    newTab: has('newTab') && /true/i.test(text(7)),
+  };
+}
+
 function parseItems(block) {
-  return [...block.children].map((row) => {
-    const cells = [...row.children];
-    const text = (i) => cells[i]?.textContent.trim() || '';
-    const anchor = cells[2]?.querySelector('a');
-    const type = normalize(text(0));
-    return {
-      type: TYPES.includes(type) ? type : 'link',
-      label: text(1),
-      href: toHref(anchor?.getAttribute('href') || text(2)),
-      badge: text(3),
-      description: text(4),
-      picture: cells[5]?.querySelector('picture, img') || null,
-    };
-  }).filter((item) => item.label || item.picture || item.type === 'column');
+  return [...block.children].map(parseRow).map(validate)
+    .filter((item) => item.label || item.picture || item.href || item.type === 'column' || item.type === 'brand');
 }
 
 /** Groups the flat rows into a tree: top > (side | column > heading/link) + promo */
@@ -109,11 +159,12 @@ function buildModel(items) {
   return model;
 }
 
+/** The arrow icon and target=_blank only appear when the author ticks "Open in new tab" */
 function makeLink(item, className = '') {
   const a = el('a', className);
   if (item.href) a.href = item.href;
   a.textContent = item.label;
-  if (isExternal(item.href)) {
+  if (item.newTab) {
     a.target = '_blank';
     a.rel = 'noopener noreferrer';
     a.classList.add('is-external');
@@ -289,9 +340,11 @@ function buildNav(model) {
   if (model.brand) {
     const a = el('a');
     a.href = model.brand.href || '/';
-    a.setAttribute('aria-label', model.brand.label || 'Home');
-    if (model.brand.picture) a.append(model.brand.picture);
-    else a.textContent = model.brand.label;
+    const logo = model.brand.picture;
+    const img = logo?.tagName === 'IMG' ? logo : logo?.querySelector('img');
+    a.setAttribute('aria-label', img?.alt || 'Home');
+    if (logo) a.append(logo);
+    else a.textContent = 'Home';
     brand.append(a);
   }
 
@@ -322,6 +375,7 @@ function buildNav(model) {
     const icon = toolIcon(item);
     if (icon) {
       a.classList.add('nav-tool-icon');
+      if (icon === ICONS.search) a.classList.add('nav-tool-search');
       a.setAttribute('aria-label', item.label);
       a.title = item.label;
       a.innerHTML = `${icon}<span class="nav-tool-label">${item.label}</span>`;
@@ -372,7 +426,7 @@ function buildNav(model) {
 
 /**
  * The header reads its content from the /nav page, which holds ONE "Header Menu" block:
- * each row is one item (type, label, link, badge, description, image).
+ * each row is one item (see parseRow).
  * @param {Element} block
  */
 export default async function decorate(block) {

@@ -204,8 +204,8 @@ main > .section > div {
   padding: 0 var(--gutter);
 }
 
-/* first section holding the carousel: leave a small gap above for the rounded card */
-main > .section:has(> .carousel-wrapper) {
+/* first section holding the hero: leave a small gap above for the rounded card */
+main > .section:has(> .hero-wrapper) {
   padding-top: 16px;
 }
 

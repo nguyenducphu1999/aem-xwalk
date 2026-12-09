@@ -1,7 +1,23 @@
 import { getMetadata } from '../../scripts/aem.js';
 import { loadFragment } from '../fragment/fragment.js';
 
-const TYPES = ['note', 'about', 'contact', 'column', 'heading', 'link', 'language', 'social', 'legal', 'copyright', 'badge'];
+// fields shown for each item type, mirroring the "condition" rules in
+// blocks/footer-menu/_footer-menu.json.
+// Universal Editor only hides a field, it keeps its old value, so hidden fields are ignored here.
+const FIELDS = {
+  disclaimer: ['label', 'description'],
+  column: ['label'],
+  heading: ['label'],
+  link: ['label', 'linkUrl', 'newTab'],
+  social: ['url', 'image'],
+  legal: ['label', 'url', 'newTab'],
+  copyright: ['label', 'url', 'image', 'newTab'],
+};
+const TYPES = Object.keys(FIELDS);
+// content authored with the old types keeps working
+const TYPE_ALIASES = {
+  note: 'disclaimer', about: 'disclaimer', contact: 'disclaimer', badge: 'copyright',
+};
 
 const SOCIAL_ATTR = 'viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"';
 const SOCIAL_ICONS = {
@@ -10,6 +26,7 @@ const SOCIAL_ICONS = {
   instagram: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="5"/><circle cx="12" cy="12" r="3.6"/><circle cx="17" cy="7" r="1" fill="currentColor" stroke="none"/></svg>',
   linkedin: `<svg ${SOCIAL_ATTR}><path d="M5.2 9.5h2.9V19H5.2zM6.6 5a1.7 1.7 0 1 1 0 3.400 1.700 1.700 0 0 1 0-3.400zM10 9.500h2.800v1.300c.4-.8 1.400-1.500 2.900-1.500 3 0 3.600 2 3.600 4.600V19h-2.900v-4.500c0-1.100 0-2.500-1.500-2.500s-1.700 1.200-1.700 2.400V19H10z"/></svg>`,
   zalo: '<span class="footer-social-text" aria-hidden="true">Zalo</span>',
+  tiktok: '<span class="footer-social-text" aria-hidden="true">TT</span>',
 };
 
 const GLOBE = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.500 2.600 3.700 5.600 3.700 9S14.500 18.400 12 21c-2.500-2.600-3.700-5.600-3.700-9S9.500 5.600 12 3z"/></svg>';
@@ -33,23 +50,58 @@ function toHref(value) {
   return `/${v.replace(/^\/+/, '')}`;
 }
 
-function isExternal(href) {
-  try {
-    return /^https?:/i.test(href) && new URL(href, window.location.href).origin !== window.location.origin;
-  } catch (e) {
-    return false;
-  }
+/** Logs an authoring problem so it can be found in the browser console */
+function warn(item, message) {
+  // eslint-disable-next-line no-console
+  console.warn(`[footer] ${item.type} "${item.label || item.href || '(no text)'}": ${message}`);
 }
 
-function makeLink(label, href, className = '') {
+/**
+ * Lists the required fields an item is missing: link, social and legal items need a link;
+ * link and legal also need display text (social has no display text field).
+ * Also used by the footer-menu block to show the warnings while authors edit /footer.
+ */
+export function findProblems(item) {
+  const problems = [];
+  if (['link', 'legal'].includes(item.type) && !item.label) problems.push('missing Display text');
+  if (['link', 'social', 'legal'].includes(item.type) && !item.href) problems.push('missing Link');
+  return problems;
+}
+
+function validate(item) {
+  findProblems(item).forEach((m) => warn(item, m));
+  return item;
+}
+
+/** The arrow icon and target=_blank only appear when the author ticks "Open in new tab" */
+function makeLink(label, href, className = '', newTab = false) {
   const a = el('a', className, label);
   if (href) a.href = href;
-  if (isExternal(href)) {
+  if (newTab) {
     a.target = '_blank';
     a.rel = 'noopener noreferrer';
+    a.classList.add('is-external');
     a.insertAdjacentHTML('beforeend', ARROW);
   }
   return a;
+}
+
+/** Turns e-mail addresses and URLs inside a line of text into links */
+function linkify(line) {
+  const frag = document.createDocumentFragment();
+  const re = /([\w.+-]+@[\w-]+(?:\.[\w-]+)+)|(https?:\/\/[^\s]+)/g;
+  let last = 0;
+  let m = re.exec(line);
+  while (m) {
+    if (m.index > last) frag.append(line.slice(last, m.index));
+    const a = el('a', 'footer-inline-link', m[0]);
+    a.href = m[1] ? `mailto:${m[1]}` : m[2];
+    frag.append(a);
+    last = m.index + m[0].length;
+    m = re.exec(line);
+  }
+  if (last < line.length) frag.append(line.slice(last));
+  return frag;
 }
 
 /** Splits a cell into lines at paragraph and <br> boundaries, so no text is lost or flattened */
@@ -61,51 +113,55 @@ function cellLines(cell) {
   return tmp.textContent.split(/\n+/).map((l) => l.trim()).filter(Boolean);
 }
 
-/** Each row of the footer-menu block is one item: [type, label, url, description, image] */
+const rawLink = (cell) => cell?.querySelector('a')?.getAttribute('href') || cell?.textContent.trim() || '';
+
+/**
+ * Each row of the footer-menu block is one item:
+ * [type, label, url, description, image(+alt), linkUrl, newTab]
+ * Type "link" keeps its URL in linkUrl (required); the other types use url.
+ */
+export function parseRow(row) {
+  const cells = [...row.children];
+  const text = (i) => cells[i]?.textContent.trim() || '';
+  const raw = normalize(text(0));
+  const alias = TYPE_ALIASES[raw] || raw;
+  const type = TYPES.includes(alias) ? alias : 'link';
+  const has = (field) => FIELDS[type].includes(field);
+  let href = '';
+  // a Link keeps its URL in linkUrl; items created before that field existed used url
+  if (has('linkUrl')) href = rawLink(cells[5]) || rawLink(cells[2]);
+  else if (has('url')) href = rawLink(cells[2]);
+  // description may be several paragraphs (or lines): keep each one, do not flatten them
+  const lines = has('description') ? cellLines(cells[3]) : [];
+  return {
+    type,
+    label: has('label') ? text(1) : '',
+    href: toHref(href),
+    description: lines.join(' '),
+    lines,
+    picture: has('image') ? cells[4]?.querySelector('picture, img') || null : null,
+    newTab: has('newTab') && /true/i.test(text(6)),
+  };
+}
+
 function parseItems(block) {
-  return [...block.children].map((row) => {
-    const cells = [...row.children];
-    const text = (i) => cells[i]?.textContent.trim() || '';
-    const anchor = cells[2]?.querySelector('a');
-    const type = normalize(text(0));
-    // description may be several paragraphs (or lines): keep each one, do not flatten them
-    const lines = cellLines(cells[3]);
-    return {
-      type: TYPES.includes(type) ? type : 'link',
-      label: text(1),
-      href: toHref(anchor?.getAttribute('href') || text(2)),
-      description: lines.join(' '),
-      lines,
-      picture: cells[4]?.querySelector('picture, img') || null,
-    };
-  }).filter((item) => item.label || item.description || item.picture || item.type === 'column');
+  return [...block.children].map(parseRow).map(validate)
+    .filter((item) => item.label || item.description || item.picture || item.href || item.type === 'column');
 }
 
 /** Groups the flat rows: column > group (heading + links) */
 function buildModel(items) {
   const model = {
-    notes: [],
-    about: null,
-    contacts: [],
-    columns: [],
-    language: null,
-    socials: [],
-    legal: [],
-    copyright: [],
-    badges: [],
+    disclaimers: [], columns: [], socials: [], legal: [], copyright: [],
   };
   let column = null;
   let group = null;
   items.forEach((item) => {
     switch (item.type) {
-      case 'note': model.notes.push(item); break;
-      case 'about': model.about = item; break;
-      case 'contact': model.contacts.push(item); break;
-      case 'language': model.language = item; break;
+      case 'disclaimer': model.disclaimers.push(item); break;
       case 'social': model.socials.push(item); break;
       case 'legal': model.legal.push(item); break;
       case 'copyright': model.copyright.push(item); break;
-      case 'badge': model.badges.push(item); break;
       case 'column':
         column = [];
         group = null;
@@ -136,7 +192,7 @@ function buildColumns(columns) {
       const list = el('ul', 'footer-links');
       group.links.forEach((link) => {
         const li = el('li');
-        li.append(makeLink(link.label, link.href));
+        li.append(makeLink(link.label, link.href, '', link.newTab));
         list.append(li);
       });
       if (group.title) {
@@ -161,65 +217,97 @@ function buildColumns(columns) {
   return wrap;
 }
 
+/** Network name from the link (or the optional text), e.g. facebook.com -> facebook */
+const SOCIAL_HOSTS = [
+  ['facebook', /facebook\.com|fb\.com|fb\.me/], ['youtube', /youtube\.com|youtu\.be/],
+  ['instagram', /instagram\.com/], ['linkedin', /linkedin\.com/], ['zalo', /zalo\.me|zalo\.vn/],
+  ['tiktok', /tiktok\.com/],
+];
+
+function socialName(item) {
+  const key = normalize(`${item.href} ${item.label}`);
+  const hit = SOCIAL_HOSTS.find(([name, re]) => re.test(key) || key.includes(name));
+  return hit ? hit[0] : '';
+}
+
 function buildSocials(socials) {
   const list = el('ul', 'footer-social');
   socials.forEach((item) => {
-    const key = normalize(`${item.href} ${item.label}`);
-    const name = Object.keys(SOCIAL_ICONS).find((k) => key.includes(k));
+    const name = socialName(item);
+    const title = item.label || (name ? name.charAt(0).toUpperCase() + name.slice(1) : 'Social');
+    if (!name && !item.picture) warn(item, 'network not recognised from the Link, add an Image as the icon');
     const li = el('li');
     const a = el('a', 'footer-social-link');
     if (item.href) a.href = item.href;
     a.target = '_blank';
     a.rel = 'noopener noreferrer';
-    a.setAttribute('aria-label', item.label);
-    a.title = item.label;
-    a.innerHTML = name ? SOCIAL_ICONS[name] : `<span class="footer-social-text" aria-hidden="true">${item.label.charAt(0).toUpperCase()}</span>`;
+    a.setAttribute('aria-label', title);
+    a.title = title;
+    if (item.picture) a.append(item.picture);
+    else a.innerHTML = name ? SOCIAL_ICONS[name] : `<span class="footer-social-text" aria-hidden="true">${title.charAt(0).toUpperCase()}</span>`;
     li.append(a);
     list.append(li);
   });
   return list;
 }
 
+// eslint-disable-next-line max-len
+/** Country and language come from the page itself: <html lang>, the "locale" page metadata, else the first path segment */
+function detectLocale() {
+  let lang = document.documentElement.lang || '';
+  const meta = getMetadata('locale') || getMetadata('og:locale') || '';
+  if (!/[-_][A-Za-z]{2}$/.test(lang) && /^[a-z]{2}[-_][A-Za-z]{2}$/i.test(meta)) lang = meta;
+  if (!/[-_][A-Za-z]{2}$/.test(lang)) {
+    const seg = window.location.pathname.split('/').filter(Boolean)[0] || '';
+    if (/^[a-z]{2}$/i.test(seg)) lang = `${lang || 'en'}-${seg.toUpperCase()}`;
+  }
+  return lang.replace('_', '-');
+}
+
+function buildLanguage() {
+  const locale = detectLocale();
+  if (!locale) return null;
+  try {
+    const [language, region] = locale.split('-');
+    const parts = [];
+    if (region) parts.push(new Intl.DisplayNames([locale], { type: 'region' }).of(region.toUpperCase()));
+    parts.push(new Intl.DisplayNames([locale], { type: 'language' }).of(language));
+    const span = el('span', 'footer-language', parts.filter(Boolean).join(', '));
+    span.insertAdjacentHTML('afterbegin', GLOBE);
+    return span;
+  } catch (e) {
+    return null;
+  }
+}
+
+/** One row per disclaimer item: optional bold label, then its description lines */
+function buildDisclaimers(list) {
+  const wrap = el('div', 'footer-disclaimer');
+  list.forEach((item) => {
+    const row = el('div', 'footer-disclaimer-row');
+    if (item.label && item.lines.length) row.append(el('strong', 'footer-disclaimer-label', item.label));
+    const body = el('div', 'footer-disclaimer-text');
+    const lines = item.lines.length ? item.lines : [item.label];
+    lines.filter(Boolean).forEach((line) => {
+      const p = el('p');
+      p.append(linkify(line));
+      body.append(p);
+    });
+    row.append(body);
+    wrap.append(row);
+  });
+  return wrap;
+}
+
 function buildTop(model) {
   const top = el('div', 'footer-top');
-
-  if (model.notes.length) {
-    const notes = el('div', 'footer-notes');
-    model.notes.forEach((n) => notes.append(el('p', '', n.label)));
-    top.append(notes);
-  }
-
-  if (model.about) {
-    const about = el('div', 'footer-about');
-    about.append(el('strong', '', model.about.label));
-    const body = el('div', 'footer-about-text');
-    (model.about.lines.length ? model.about.lines : [model.about.description])
-      .filter(Boolean).forEach((line) => body.append(el('p', '', line)));
-    about.append(body);
-    if (model.about.href) about.append(makeLink('Thêm', model.about.href, 'footer-more'));
-    top.append(about);
-  }
-
-  if (model.contacts.length) {
-    const contact = el('div', 'footer-contact');
-    model.contacts.forEach((c) => {
-      const item = el('div', 'footer-contact-item');
-      item.append(c.href ? makeLink(c.label, c.href, 'footer-contact-link') : el('strong', '', c.label));
-      c.lines.forEach((line) => item.append(el('p', 'footer-contact-line', line)));
-      contact.append(item);
-    });
-    top.append(contact);
-  }
-
+  if (model.disclaimers.length) top.append(buildDisclaimers(model.disclaimers));
   if (model.columns.length) top.append(buildColumns(model.columns));
 
-  if (model.language || model.socials.length) {
+  const language = buildLanguage();
+  if (language || model.socials.length) {
     const meta = el('div', 'footer-meta');
-    if (model.language) {
-      const lang = makeLink(model.language.label, model.language.href, 'footer-language');
-      lang.insertAdjacentHTML('afterbegin', GLOBE);
-      meta.append(lang);
-    }
+    if (language) meta.append(language);
     if (model.socials.length) meta.append(buildSocials(model.socials));
     top.append(meta);
   }
@@ -227,7 +315,7 @@ function buildTop(model) {
 }
 
 function buildBottom(model) {
-  if (!model.legal.length && !model.copyright.length && !model.badges.length) return null;
+  if (!model.legal.length && !model.copyright.length) return null;
   const bottom = el('div', 'footer-bottom');
   const text = el('div', 'footer-bottom-text');
 
@@ -235,31 +323,31 @@ function buildBottom(model) {
     const list = el('ul', 'footer-legal');
     model.legal.forEach((item) => {
       const li = el('li');
-      li.append(makeLink(item.label, item.href));
+      li.append(makeLink(item.label, item.href, '', item.newTab));
       list.append(li);
     });
     text.append(list);
   }
-  model.copyright.forEach((c) => {
+  // eslint-disable-next-line max-len
+  // copyright and badge are one type: an item with an image is a badge, without one it is a text line
+  const badgeItems = model.copyright.filter((c) => c.picture);
+  model.copyright.filter((c) => !c.picture).forEach((c) => {
     const p = el('p', 'footer-copyright');
-    if (c.href) p.append(makeLink(c.label, c.href));
+    if (c.href) p.append(makeLink(c.label, c.href, '', c.newTab));
     else p.textContent = c.label;
     text.append(p);
   });
   bottom.append(text);
 
-  if (model.badges.length) {
+  if (badgeItems.length) {
     const badges = el('div', 'footer-badges');
-    model.badges.forEach((b) => {
+    badgeItems.forEach((b) => {
       const a = el('a', 'footer-badge');
       if (b.href) a.href = b.href;
       a.setAttribute('aria-label', b.label);
-      if (b.picture) {
-        a.append(b.picture);
-        // keep the text next to the logo, do not drop it
-        if (b.label) a.append(el('span', 'footer-badge-label', b.label));
-      } else a.textContent = b.label;
-      if (isExternal(b.href)) { a.target = '_blank'; a.rel = 'noopener noreferrer'; }
+      a.append(b.picture);
+      if (b.label) a.append(el('span', 'footer-badge-label', b.label));
+      if (b.newTab) { a.target = '_blank'; a.rel = 'noopener noreferrer'; }
       badges.append(a);
     });
     bottom.append(badges);
