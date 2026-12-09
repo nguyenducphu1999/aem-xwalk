@@ -7,6 +7,7 @@
   padding: 40px 0 48px;
   background: #000;
   color: #fff;
+
   /* the black band reaches the screen edges even inside the centred section */
   box-shadow: 0 0 0 100vmax #000;
   clip-path: inset(0 -100vmax);

@@ -89,6 +89,13 @@ header .nav-announce button {
   cursor: pointer;
 }
 
+/* arrow after links that open in a new tab (only added when "Open in new tab" is ticked) */
+header .is-external svg {
+  flex: none;
+  margin-inline-start: 4px;
+  vertical-align: middle;
+}
+
 header .nav-announce button svg {
   width: 16px;
   height: 16px;
@@ -143,8 +150,16 @@ header .nav-hamburger-icon::before { top: -7px; }
 header .nav-hamburger-icon::after { top: 7px; }
 
 header nav[aria-expanded='true'] .nav-hamburger-icon { background: transparent; }
-header nav[aria-expanded='true'] .nav-hamburger-icon::before { top: 0; transform: rotate(45deg); }
-header nav[aria-expanded='true'] .nav-hamburger-icon::after { top: 0; transform: rotate(-45deg); }
+
+header nav[aria-expanded='true'] .nav-hamburger-icon::before {
+  top: 0;
+  transform: rotate(45deg);
+}
+
+header nav[aria-expanded='true'] .nav-hamburger-icon::after {
+  top: 0;
+  transform: rotate(-45deg);
+}
 
 header .nav-brand {
   grid-area: brand;
@@ -309,10 +324,6 @@ header .nav-badge {
   letter-spacing: 0.02em;
 }
 
-header .is-external svg {
-  flex: none;
-}
-
 header .nav-promos {
   display: grid;
   gap: 12px;
@@ -432,10 +443,6 @@ header .nav-promo-text small {
     gap: 4px;
   }
 
-  header .nav-utility a:hover {
-    text-decoration: underline;
-  }
-
   header .nav-menu > li {
     border: 0;
   }
@@ -454,16 +461,20 @@ header .nav-promo-text small {
     display: none;
   }
 
+  header .nav-utility a:hover {
+    text-decoration: underline;
+  }
+
   header .nav-menu > li > a:hover,
-  header .nav-drop[aria-expanded='true'] > a {
+  header .nav-menu > .nav-drop[aria-expanded='true'] > a {
     color: var(--nav-ink);
   }
 
-  header .nav-drop[aria-expanded='true'] > a {
+  header .nav-menu > .nav-drop[aria-expanded='true'] > a {
     font-weight: 700;
   }
 
-  header .nav-drop[aria-expanded='true'] > a::before {
+  header .nav-menu > .nav-drop[aria-expanded='true'] > a::before {
     position: absolute;
     right: 0;
     bottom: 8px;
@@ -478,7 +489,7 @@ header .nav-promo-text small {
   }
 
   /* pill-shaped search field */
-  header .nav-tool-icon[aria-label*='ìm' i] {
+  header .nav-tool-icon.nav-tool-search {
     justify-content: start;
     grid-auto-flow: column;
     gap: 10px;
@@ -489,12 +500,12 @@ header .nav-promo-text small {
     font-size: var(--body-font-size-s);
   }
 
-  header .nav-tool-icon[aria-label*='ìm' i] svg {
+  header .nav-tool-icon.nav-tool-search svg {
     width: 20px;
     height: 20px;
   }
 
-  header .nav-tool-icon[aria-label*='ìm' i] .nav-tool-label {
+  header .nav-tool-icon.nav-tool-search .nav-tool-label {
     position: static;
     width: auto;
     height: auto;

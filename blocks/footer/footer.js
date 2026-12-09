@@ -1,8 +1,19 @@
 import { getMetadata } from '../../scripts/aem.js';
 import { loadFragment } from '../fragment/fragment.js';
 
-// types: disclaimer (note / about / contact merged), column, heading, link, social, legal, copyright (copyright + badge merged)
-const TYPES = ['disclaimer', 'column', 'heading', 'link', 'social', 'legal', 'copyright'];
+// fields shown for each item type, mirroring the "condition" rules in
+// blocks/footer-menu/_footer-menu.json.
+// Universal Editor only hides a field, it keeps its old value, so hidden fields are ignored here.
+const FIELDS = {
+  disclaimer: ['label', 'description'],
+  column: ['label'],
+  heading: ['label'],
+  link: ['label', 'linkUrl', 'newTab'],
+  social: ['url', 'image'],
+  legal: ['label', 'url', 'newTab'],
+  copyright: ['label', 'url', 'image', 'newTab'],
+};
+const TYPES = Object.keys(FIELDS);
 // content authored with the old types keeps working
 const TYPE_ALIASES = {
   note: 'disclaimer', about: 'disclaimer', contact: 'disclaimer', badge: 'copyright',
@@ -45,12 +56,20 @@ function warn(item, message) {
   console.warn(`[footer] ${item.type} "${item.label || item.href || '(no text)'}": ${message}`);
 }
 
-/** Link, social and legal items need a link; link and legal also need display text */
-function validate(item) {
+/**
+ * Lists the required fields an item is missing: link, social and legal items need a link;
+ * link and legal also need display text (social has no display text field).
+ * Also used by the footer-menu block to show the warnings while authors edit /footer.
+ */
+export function findProblems(item) {
   const problems = [];
   if (['link', 'legal'].includes(item.type) && !item.label) problems.push('missing Display text');
   if (['link', 'social', 'legal'].includes(item.type) && !item.href) problems.push('missing Link');
-  problems.forEach((m) => warn(item, m));
+  return problems;
+}
+
+function validate(item) {
+  findProblems(item).forEach((m) => warn(item, m));
   return item;
 }
 
@@ -61,6 +80,7 @@ function makeLink(label, href, className = '', newTab = false) {
   if (newTab) {
     a.target = '_blank';
     a.rel = 'noopener noreferrer';
+    a.classList.add('is-external');
     a.insertAdjacentHTML('beforeend', ARROW);
   }
   return a;
@@ -100,24 +120,32 @@ const rawLink = (cell) => cell?.querySelector('a')?.getAttribute('href') || cell
  * [type, label, url, description, image(+alt), linkUrl, newTab]
  * Type "link" keeps its URL in linkUrl (required); the other types use url.
  */
+export function parseRow(row) {
+  const cells = [...row.children];
+  const text = (i) => cells[i]?.textContent.trim() || '';
+  const raw = normalize(text(0));
+  const alias = TYPE_ALIASES[raw] || raw;
+  const type = TYPES.includes(alias) ? alias : 'link';
+  const has = (field) => FIELDS[type].includes(field);
+  let href = '';
+  // a Link keeps its URL in linkUrl; items created before that field existed used url
+  if (has('linkUrl')) href = rawLink(cells[5]) || rawLink(cells[2]);
+  else if (has('url')) href = rawLink(cells[2]);
+  // description may be several paragraphs (or lines): keep each one, do not flatten them
+  const lines = has('description') ? cellLines(cells[3]) : [];
+  return {
+    type,
+    label: has('label') ? text(1) : '',
+    href: toHref(href),
+    description: lines.join(' '),
+    lines,
+    picture: has('image') ? cells[4]?.querySelector('picture, img') || null : null,
+    newTab: has('newTab') && /true/i.test(text(6)),
+  };
+}
+
 function parseItems(block) {
-  return [...block.children].map((row) => {
-    const cells = [...row.children];
-    const text = (i) => cells[i]?.textContent.trim() || '';
-    const raw = normalize(text(0));
-    const type = TYPE_ALIASES[raw] || raw;
-    // description may be several paragraphs (or lines): keep each one, do not flatten them
-    const lines = cellLines(cells[3]);
-    return {
-      type: TYPES.includes(type) ? type : 'link',
-      label: text(1),
-      href: toHref(rawLink(cells[2]) || rawLink(cells[5])),
-      description: lines.join(' '),
-      lines,
-      picture: cells[4]?.querySelector('picture, img') || null,
-      newTab: /true/i.test(text(6)),
-    };
-  }).map(validate)
+  return [...block.children].map(parseRow).map(validate)
     .filter((item) => item.label || item.description || item.picture || item.href || item.type === 'column');
 }
 

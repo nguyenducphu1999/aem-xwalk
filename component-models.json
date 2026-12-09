@@ -1094,6 +1094,481 @@
     ]
   },
   {
+    "id": "product-list",
+    "fields": [
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "title",
+        "label": "Title",
+        "value": "Our Picks for You"
+      },
+      {
+        "component": "select",
+        "valueType": "string",
+        "name": "source",
+        "label": "Data source",
+        "value": "url",
+        "options": [
+          {
+            "name": "API endpoint (URL)",
+            "value": "url"
+          },
+          {
+            "name": "JSON file from Assets",
+            "value": "asset"
+          }
+        ]
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "endpoint",
+        "label": "API endpoint",
+        "value": "",
+        "description": "Full URL of the API, e.g. https://api.example.com/products. The API must allow requests from this site (CORS)",
+        "condition": {
+          "===": [
+            {
+              "var": "source"
+            },
+            "url"
+          ]
+        }
+      },
+      {
+        "component": "aem-content",
+        "valueType": "string",
+        "name": "asset",
+        "label": "JSON file",
+        "description": "Pick a .json file from Assets",
+        "condition": {
+          "===": [
+            {
+              "var": "source"
+            },
+            "asset"
+          ]
+        }
+      },
+      {
+        "component": "select",
+        "valueType": "string",
+        "name": "method",
+        "label": "Method",
+        "value": "GET",
+        "options": [
+          {
+            "name": "GET",
+            "value": "GET"
+          },
+          {
+            "name": "POST",
+            "value": "POST"
+          },
+          {
+            "name": "PUT",
+            "value": "PUT"
+          },
+          {
+            "name": "PATCH",
+            "value": "PATCH"
+          },
+          {
+            "name": "DELETE",
+            "value": "DELETE"
+          }
+        ],
+        "condition": {
+          "===": [
+            {
+              "var": "source"
+            },
+            "url"
+          ]
+        }
+      },
+      {
+        "component": "textarea",
+        "valueType": "string",
+        "name": "headers",
+        "label": "Headers",
+        "value": "",
+        "description": "One header per line, e.g. Accept: application/json. Anyone can read these values in the page source: never put secret API keys here",
+        "condition": {
+          "===": [
+            {
+              "var": "source"
+            },
+            "url"
+          ]
+        }
+      },
+      {
+        "component": "select",
+        "valueType": "string",
+        "name": "bodymode",
+        "label": "Body",
+        "value": "none",
+        "options": [
+          {
+            "name": "none",
+            "value": "none"
+          },
+          {
+            "name": "form-data",
+            "value": "form-data"
+          },
+          {
+            "name": "x-www-form-urlencoded",
+            "value": "urlencoded"
+          },
+          {
+            "name": "raw",
+            "value": "raw"
+          },
+          {
+            "name": "binary",
+            "value": "binary"
+          },
+          {
+            "name": "GraphQL",
+            "value": "graphql"
+          }
+        ],
+        "condition": {
+          "and": [
+            {
+              "===": [
+                {
+                  "var": "source"
+                },
+                "url"
+              ]
+            },
+            {
+              "!==": [
+                {
+                  "var": "method"
+                },
+                "GET"
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "component": "textarea",
+        "valueType": "string",
+        "name": "body",
+        "label": "Body content",
+        "value": "",
+        "description": "form-data and x-www-form-urlencoded: one field per line, e.g. category=tv. raw: the request body as text",
+        "condition": {
+          "and": [
+            {
+              "and": [
+                {
+                  "===": [
+                    {
+                      "var": "source"
+                    },
+                    "url"
+                  ]
+                },
+                {
+                  "!==": [
+                    {
+                      "var": "method"
+                    },
+                    "GET"
+                  ]
+                }
+              ]
+            },
+            {
+              "or": [
+                {
+                  "===": [
+                    {
+                      "var": "bodymode"
+                    },
+                    "form-data"
+                  ]
+                },
+                {
+                  "===": [
+                    {
+                      "var": "bodymode"
+                    },
+                    "urlencoded"
+                  ]
+                },
+                {
+                  "===": [
+                    {
+                      "var": "bodymode"
+                    },
+                    "raw"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "component": "select",
+        "valueType": "string",
+        "name": "rawformat",
+        "label": "Raw format",
+        "value": "json",
+        "options": [
+          {
+            "name": "JSON",
+            "value": "json"
+          },
+          {
+            "name": "Text",
+            "value": "text"
+          },
+          {
+            "name": "XML",
+            "value": "xml"
+          },
+          {
+            "name": "HTML",
+            "value": "html"
+          },
+          {
+            "name": "JavaScript",
+            "value": "javascript"
+          }
+        ],
+        "condition": {
+          "and": [
+            {
+              "and": [
+                {
+                  "===": [
+                    {
+                      "var": "source"
+                    },
+                    "url"
+                  ]
+                },
+                {
+                  "!==": [
+                    {
+                      "var": "method"
+                    },
+                    "GET"
+                  ]
+                }
+              ]
+            },
+            {
+              "or": [
+                {
+                  "===": [
+                    {
+                      "var": "bodymode"
+                    },
+                    "raw"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "component": "aem-content",
+        "valueType": "string",
+        "name": "binaryfile",
+        "label": "Binary file",
+        "description": "The file sent as the request body",
+        "condition": {
+          "and": [
+            {
+              "and": [
+                {
+                  "===": [
+                    {
+                      "var": "source"
+                    },
+                    "url"
+                  ]
+                },
+                {
+                  "!==": [
+                    {
+                      "var": "method"
+                    },
+                    "GET"
+                  ]
+                }
+              ]
+            },
+            {
+              "or": [
+                {
+                  "===": [
+                    {
+                      "var": "bodymode"
+                    },
+                    "binary"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "component": "textarea",
+        "valueType": "string",
+        "name": "query",
+        "label": "GraphQL query",
+        "value": "",
+        "condition": {
+          "and": [
+            {
+              "and": [
+                {
+                  "===": [
+                    {
+                      "var": "source"
+                    },
+                    "url"
+                  ]
+                },
+                {
+                  "!==": [
+                    {
+                      "var": "method"
+                    },
+                    "GET"
+                  ]
+                }
+              ]
+            },
+            {
+              "or": [
+                {
+                  "===": [
+                    {
+                      "var": "bodymode"
+                    },
+                    "graphql"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "component": "textarea",
+        "valueType": "string",
+        "name": "variables",
+        "label": "GraphQL variables",
+        "value": "",
+        "description": "JSON, e.g. {\"limit\": 8}",
+        "condition": {
+          "and": [
+            {
+              "and": [
+                {
+                  "===": [
+                    {
+                      "var": "source"
+                    },
+                    "url"
+                  ]
+                },
+                {
+                  "!==": [
+                    {
+                      "var": "method"
+                    },
+                    "GET"
+                  ]
+                }
+              ]
+            },
+            {
+              "or": [
+                {
+                  "===": [
+                    {
+                      "var": "bodymode"
+                    },
+                    "graphql"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "datapath",
+        "label": "Products path (optional)",
+        "value": "",
+        "description": "Where the product list is in the response, e.g. data.products. Leave empty to detect it"
+      },
+      {
+        "component": "number",
+        "valueType": "number",
+        "name": "limit",
+        "label": "Number of products",
+        "value": 8,
+        "description": "Maximum number of products shown (per tab)"
+      },
+      {
+        "component": "number",
+        "valueType": "number",
+        "name": "perdesktop",
+        "label": "Products per view (desktop)",
+        "value": 4,
+        "description": "How many products are visible at once from 900px wide, and how many one scroll moves. 1 to 6; decimals show part of the next product, e.g. 4.3",
+        "validation": {
+          "numberMin": 1,
+          "numberMax": 6
+        }
+      },
+      {
+        "component": "number",
+        "valueType": "number",
+        "name": "permobile",
+        "label": "Products per view (mobile)",
+        "value": 1.2,
+        "description": "How many products are visible at once below 900px wide. 1 to 3; e.g. 1.2 shows one product and part of the next",
+        "validation": {
+          "numberMin": 1,
+          "numberMax": 3
+        }
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "buylabel",
+        "label": "Buy button text",
+        "value": "Buy Now"
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "learnlabel",
+        "label": "Learn more text",
+        "value": "Learn More"
+      }
+    ]
+  },
+  {
     "id": "promo-banner",
     "fields": [
       {

@@ -21,6 +21,6 @@ module.exports = {
     // per-model cell limits (default 4): header-item and footer-item are data-only rows
     // read by index in blocks/header and blocks/footer; reducing their cells would
     // rename fields and drop content already authored in AEM
-    'xwalk/max-cells': ['error', { 'header-item': 6, 'footer-item': 5 }],
+    'xwalk/max-cells': ['error', { 'header-item': 8, 'footer-item': 7 }],
   },
 };
