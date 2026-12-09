@@ -37,31 +37,50 @@ function toHref(value) {
   return `/${v.replace(/^\/+/, '')}`;
 }
 
-function isExternal(href) {
-  try {
-    return new URL(href, window.location.href).origin !== window.location.origin
-      && /^https?:/i.test(href);
-  } catch (e) {
-    return false;
-  }
+const rawLink = (cell) => cell?.querySelector('a')?.getAttribute('href') || cell?.textContent.trim() || '';
+
+/** Logs an authoring problem so it can be found in the browser console */
+function warn(item, message) {
+  // eslint-disable-next-line no-console
+  console.warn(`[header] ${item.type} "${item.label || '(no text)'}": ${message}`);
 }
 
-/** Each row of the header-menu block is one item: [type, label, url, badge, description, image] */
+/** Checks the fields an item needs; returns the item with a list of problems */
+function validate(item) {
+  const problems = [];
+  if (item.type === 'link') {
+    if (!item.label) problems.push('missing Display text');
+    if (!item.href) problems.push('missing Link');
+  }
+  if (item.type === 'promo') {
+    if (!item.picture) problems.push('missing Image');
+    else if (!item.picture.querySelector?.('img')?.alt && !item.picture.alt) problems.push('missing Image alt text');
+  }
+  problems.forEach((m) => warn(item, m));
+  return item;
+}
+
+/**
+ * Each row of the header-menu block is one item:
+ * [type, label, url, badge, description, image(+alt), linkUrl, newTab]
+ * Type "link" keeps its URL in linkUrl (required); every other type uses url.
+ */
 function parseItems(block) {
   return [...block.children].map((row) => {
     const cells = [...row.children];
     const text = (i) => cells[i]?.textContent.trim() || '';
-    const anchor = cells[2]?.querySelector('a');
     const type = normalize(text(0));
     return {
       type: TYPES.includes(type) ? type : 'link',
       label: text(1),
-      href: toHref(anchor?.getAttribute('href') || text(2)),
+      href: toHref(rawLink(cells[2]) || rawLink(cells[6])),
       badge: text(3),
       description: text(4),
       picture: cells[5]?.querySelector('picture, img') || null,
+      newTab: /true/i.test(text(7)),
     };
-  }).filter((item) => item.label || item.picture || item.type === 'column');
+  }).map(validate)
+    .filter((item) => item.label || item.picture || item.href || item.type === 'column' || item.type === 'brand');
 }
 
 /** Groups the flat rows into a tree: top > (side | column > heading/link) + promo */
@@ -109,11 +128,12 @@ function buildModel(items) {
   return model;
 }
 
+/** The arrow icon and target=_blank only appear when the author ticks "Open in new tab" */
 function makeLink(item, className = '') {
   const a = el('a', className);
   if (item.href) a.href = item.href;
   a.textContent = item.label;
-  if (isExternal(item.href)) {
+  if (item.newTab) {
     a.target = '_blank';
     a.rel = 'noopener noreferrer';
     a.classList.add('is-external');

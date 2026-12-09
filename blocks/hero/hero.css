@@ -1,58 +1,354 @@
-.hero-container .hero-wrapper {
-  max-width: unset;
-  padding: 0;
-}
+/* Hero - LG style: large rounded banner image with a frosted-glass text card.
+   1 slide = static banner; 2+ slides = carousel with progress bar + control buttons */
 
 .hero {
+  --c-radius: var(--radius-l, 28px);
+
   position: relative;
-  padding: 40px 24px;
-  min-height: 300px;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: var(--c-radius);
+  background: #e9e5dd;
 }
 
-.hero .hero-content {
-  max-width: 1200px;
-  margin: 0 auto;
-  color: var(--background-color);
-}
-
-.hero .hero-content > div {
-  margin: 0 0 16px;
-}
-
-.hero h1,
-.hero h2 {
+.hero .hero-track {
+  display: flex;
   margin: 0;
-  color: inherit;
+  padding: 0;
+  overflow-x: auto;
+  list-style: none;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
 }
 
-.hero .hero-content p {
-  margin: 0 0 16px;
+.hero .hero-track::-webkit-scrollbar {
+  display: none;
 }
 
-.hero.centered .hero-content {
-  text-align: center;
+.hero .hero-slide {
+  position: relative;
+  flex: 0 0 100%;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  scroll-snap-align: start;
 }
 
-.hero.compact {
-  min-height: 180px;
+.hero.has-mobile-image .hero-slide {
+  aspect-ratio: 4 / 5;
 }
 
-.hero picture {
+/* background image */
+.hero .hero-image,
+.hero .hero-image picture,
+.hero .hero-image img {
   position: absolute;
-  z-index: -1;
   inset: 0;
-  object-fit: cover;
-  box-sizing: border-box;
-}
-
-.hero img {
-  object-fit: cover;
   width: 100%;
   height: 100%;
 }
 
+.hero .hero-image img {
+  border-radius: 0;
+  object-fit: cover;
+}
+
+/* two images: mobile uses the second image, desktop uses the first */
+.hero .hero-image .is-desktop {
+  display: none;
+}
+
+.hero .hero-image .is-mobile {
+  display: block;
+}
+
+/* the whole slide is clickable */
+.hero .hero-slide-link {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+
+/* text content: shown by default as a glass card over the image; use the image-only variant to hide the text when the banner image already contains text (the text stays available to screen readers) */
+.hero .hero-content {
+  position: absolute;
+  bottom: 56px;
+  left: 14px;
+  z-index: 2;
+  box-sizing: border-box;
+  max-width: min(440px, calc(100% - 28px));
+  padding: 18px 20px 20px;
+  border: 1px solid rgb(255 255 255 / 20%);
+  border-radius: 22px;
+  background: rgb(20 20 24 / 55%);
+  color: #fff;
+  -webkit-backdrop-filter: blur(24px) saturate(160%);
+  backdrop-filter: blur(24px) saturate(160%);
+}
+
+/* single slide: no controls, so the text card sits lower */
+.hero.is-single .hero-content {
+  bottom: 14px;
+}
+
+/* centered variant */
+.hero.centered .hero-content {
+  right: 0;
+  left: 0;
+  margin: 0 auto;
+  text-align: center;
+}
+
+.hero.image-only .hero-content:not(:focus-within) {
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.hero .hero-content.is-empty {
+  display: none;
+}
+
+.hero .hero-content h1,
+.hero .hero-content h2,
+.hero .hero-content h3 {
+  margin: 0 0 6px;
+  font-size: 22px;
+  letter-spacing: -0.01em;
+  line-height: 1.18;
+  text-align: left;
+}
+
+.hero .hero-content p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.hero .hero-content p.button-container {
+  margin-top: 14px;
+}
+
+.hero .hero-content a:any-link:not(.button) {
+  color: #fff;
+}
+
+.hero .hero-content a.button:any-link {
+  display: inline-block;
+  margin: 0;
+  padding: 0.6em 1.5em;
+  border: 1px solid #fff;
+  border-radius: 999px;
+  background: #fff;
+  color: #1d1d1f;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.hero.centered .hero-content h1,
+.hero.centered .hero-content h2,
+.hero.centered .hero-content h3 {
+  text-align: center;
+}
+
+/* compact variant: reduced height */
+.hero.compact .hero-slide,
+.hero.compact.has-mobile-image .hero-slide {
+  aspect-ratio: 16 / 9;
+}
+
+/* ---------- progress bar (left) and control buttons (right) ---------- */
+.hero .hero-progress,
+.hero .hero-controls {
+  position: absolute;
+  bottom: 14px;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgb(30 30 34 / 55%);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+}
+
+.hero .hero-progress {
+  left: 14px;
+  gap: 4px;
+}
+
+.hero .hero-controls {
+  right: 14px;
+  gap: 2px;
+  padding: 2px 4px;
+}
+
+.hero .hero-seg {
+  position: relative;
+  width: 26px;
+  height: 28px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.hero .hero-seg::before,
+.hero .hero-seg-fill {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  height: 3px;
+  margin-top: -1.5px;
+  border-radius: 2px;
+  content: '';
+}
+
+.hero .hero-seg::before {
+  right: 0;
+  background: rgb(255 255 255 / 35%);
+}
+
+.hero .hero-seg-fill {
+  width: 0;
+  background: #fff;
+}
+
+.hero .hero-seg[aria-current='true'] .hero-seg-fill {
+  animation: hero-fill var(--hero-autoplay, 6s) linear forwards;
+}
+
+.hero.is-hover .hero-seg[aria-current='true'] .hero-seg-fill {
+  animation-play-state: paused;
+}
+
+/* paused: the current segment is shown full so it is clear which slide is active */
+.hero.is-paused .hero-seg[aria-current='true'] .hero-seg-fill {
+  width: 100%;
+  animation: none;
+}
+
+@keyframes hero-fill {
+  from { width: 0; }
+  to { width: 100%; }
+}
+
+.hero button:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: -2px;
+}
+
+.hero .hero-controls button {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: #fff;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.hero .hero-controls button:hover {
+  background: rgb(255 255 255 / 20%);
+}
+
+
+@media (width >= 600px) {
+  .hero .hero-slide,
+  .hero.has-mobile-image .hero-slide {
+    aspect-ratio: 16 / 9;
+  }
+
+  .hero.compact .hero-slide,
+  .hero.compact.has-mobile-image .hero-slide {
+    aspect-ratio: 21 / 9;
+  }
+}
+
 @media (width >= 900px) {
   .hero {
-    padding: 40px 32px;
+    --c-radius: var(--radius-l, 32px);
+  }
+
+  .hero .hero-slide,
+  .hero.has-mobile-image .hero-slide {
+    aspect-ratio: 8 / 3;
+  }
+
+  .hero .hero-image .is-desktop {
+    display: block;
+  }
+
+  .hero .hero-image .is-mobile {
+    display: none;
+  }
+
+  .hero .hero-content {
+    bottom: 64px;
+    left: 32px;
+    max-width: 460px;
+    padding: 26px 30px 28px;
+    border-radius: 26px;
+  }
+
+  .hero.is-single .hero-content {
+    bottom: 32px;
+  }
+
+  .hero.centered .hero-content {
+    right: 0;
+    left: 0;
+  }
+
+  .hero.compact .hero-slide,
+  .hero.compact.has-mobile-image .hero-slide {
+    aspect-ratio: 4 / 1;
+  }
+
+  .hero .hero-content h1,
+  .hero .hero-content h2,
+  .hero .hero-content h3 {
+    margin-bottom: 8px;
+    font-size: 30px;
+  }
+
+  .hero .hero-content p {
+    font-size: 16px;
+  }
+
+  .hero .hero-progress,
+  .hero .hero-controls {
+    bottom: 20px;
+  }
+
+  .hero .hero-progress {
+    left: 24px;
+    gap: 6px;
+    padding: 2px 12px;
+  }
+
+  .hero .hero-seg {
+    width: 48px;
+  }
+
+  .hero .hero-controls {
+    right: 24px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero .hero-seg[aria-current='true'] .hero-seg-fill {
+    width: 100%;
+    animation: none;
   }
 }

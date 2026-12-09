@@ -43,16 +43,46 @@
           "value": "link",
           "description": "The order of the items defines the structure: Main menu item, then Column or Side column, then Column heading and Link, then Promo card",
           "options": [
-            { "name": "Logo", "value": "brand" },
-            { "name": "Top announcement", "value": "announcement" },
-            { "name": "Top-right utility link (Business, Delivery...)", "value": "utility" },
-            { "name": "Tool (Search, Account, Cart)", "value": "tool" },
-            { "name": "Main menu item", "value": "top" },
-            { "name": "Side column (grey panel on the left)", "value": "side" },
-            { "name": "New column in the mega menu", "value": "column" },
-            { "name": "Column heading", "value": "heading" },
-            { "name": "Link", "value": "link" },
-            { "name": "Promo card", "value": "promo" }
+            {
+              "name": "Logo",
+              "value": "brand"
+            },
+            {
+              "name": "Top announcement",
+              "value": "announcement"
+            },
+            {
+              "name": "Top-right utility link (Business, Delivery...)",
+              "value": "utility"
+            },
+            {
+              "name": "Tool (Search, Account, Cart)",
+              "value": "tool"
+            },
+            {
+              "name": "Main menu item",
+              "value": "top"
+            },
+            {
+              "name": "Side column (grey panel on the left)",
+              "value": "side"
+            },
+            {
+              "name": "New column in the mega menu",
+              "value": "column"
+            },
+            {
+              "name": "Column heading",
+              "value": "heading"
+            },
+            {
+              "name": "Link",
+              "value": "link"
+            },
+            {
+              "name": "Promo card",
+              "value": "promo"
+            }
           ]
         },
         {
@@ -61,7 +91,19 @@
           "name": "label",
           "label": "Display text",
           "value": "",
-          "description": "Item name. For an announcement it is the announcement text; for the logo it is the alt text"
+          "description": "Item name. For an announcement it is the announcement text. Required for Link",
+          "condition": {
+            "and": [
+              {
+                "!==": [
+                  {
+                    "var": "type"
+                  },
+                  "brand"
+                ]
+              }
+            ]
+          }
         },
         {
           "component": "text",
@@ -69,7 +111,43 @@
           "name": "url",
           "label": "Link",
           "value": "",
-          "description": "Type the link, e.g. /shop or https://www.lg.com/vn. Leave empty if the item has no link"
+          "description": "Type the link, e.g. /shop or https://www.lg.com/vn. Leave empty if the item has no link",
+          "condition": {
+            "and": [
+              {
+                "!==": [
+                  {
+                    "var": "type"
+                  },
+                  "side"
+                ]
+              },
+              {
+                "!==": [
+                  {
+                    "var": "type"
+                  },
+                  "column"
+                ]
+              },
+              {
+                "!==": [
+                  {
+                    "var": "type"
+                  },
+                  "heading"
+                ]
+              },
+              {
+                "!==": [
+                  {
+                    "var": "type"
+                  },
+                  "link"
+                ]
+              }
+            ]
+          }
         },
         {
           "component": "select",
@@ -78,18 +156,163 @@
           "label": "Badge",
           "value": "",
           "options": [
-            { "name": "None", "value": "" },
-            { "name": "NEW", "value": "NEW" },
-            { "name": "HOT", "value": "HOT" }
-          ]
+            {
+              "name": "None",
+              "value": ""
+            },
+            {
+              "name": "NEW",
+              "value": "NEW"
+            },
+            {
+              "name": "HOT",
+              "value": "HOT"
+            }
+          ],
+          "condition": {
+            "and": [
+              {
+                "!==": [
+                  {
+                    "var": "type"
+                  },
+                  "brand"
+                ]
+              },
+              {
+                "!==": [
+                  {
+                    "var": "type"
+                  },
+                  "utility"
+                ]
+              },
+              {
+                "!==": [
+                  {
+                    "var": "type"
+                  },
+                  "top"
+                ]
+              },
+              {
+                "!==": [
+                  {
+                    "var": "type"
+                  },
+                  "side"
+                ]
+              },
+              {
+                "!==": [
+                  {
+                    "var": "type"
+                  },
+                  "column"
+                ]
+              },
+              {
+                "!==": [
+                  {
+                    "var": "type"
+                  },
+                  "heading"
+                ]
+              },
+              {
+                "!==": [
+                  {
+                    "var": "type"
+                  },
+                  "tool"
+                ]
+              },
+              {
+                "!==": [
+                  {
+                    "var": "type"
+                  },
+                  "promo"
+                ]
+              }
+            ]
+          }
         },
         {
-          "component": "text",
+          "component": "richtext",
           "valueType": "string",
           "name": "description",
           "label": "Short description",
           "value": "",
-          "description": "Announcement: the link text (e.g. Call now). Promo card: a secondary line such as the valid dates"
+          "description": "Announcement: the link text (e.g. Call now). Promo card: a secondary line such as the valid dates",
+          "condition": {
+            "and": [
+              {
+                "!==": [
+                  {
+                    "var": "type"
+                  },
+                  "brand"
+                ]
+              },
+              {
+                "!==": [
+                  {
+                    "var": "type"
+                  },
+                  "utility"
+                ]
+              },
+              {
+                "!==": [
+                  {
+                    "var": "type"
+                  },
+                  "top"
+                ]
+              },
+              {
+                "!==": [
+                  {
+                    "var": "type"
+                  },
+                  "side"
+                ]
+              },
+              {
+                "!==": [
+                  {
+                    "var": "type"
+                  },
+                  "column"
+                ]
+              },
+              {
+                "!==": [
+                  {
+                    "var": "type"
+                  },
+                  "heading"
+                ]
+              },
+              {
+                "!==": [
+                  {
+                    "var": "type"
+                  },
+                  "tool"
+                ]
+              },
+              {
+                "!==": [
+                  {
+                    "var": "type"
+                  },
+                  "link"
+                ]
+              }
+            ]
+          }
         },
         {
           "component": "reference",
@@ -97,14 +320,195 @@
           "name": "image",
           "label": "Image",
           "multi": false,
-          "description": "Logo or promo card image"
+          "description": "Logo or promo card image (a promo card also needs the alt text)",
+          "condition": {
+            "and": [
+              {
+                "!==": [
+                  {
+                    "var": "type"
+                  },
+                  "utility"
+                ]
+              },
+              {
+                "!==": [
+                  {
+                    "var": "type"
+                  },
+                  "top"
+                ]
+              },
+              {
+                "!==": [
+                  {
+                    "var": "type"
+                  },
+                  "side"
+                ]
+              },
+              {
+                "!==": [
+                  {
+                    "var": "type"
+                  },
+                  "column"
+                ]
+              },
+              {
+                "!==": [
+                  {
+                    "var": "type"
+                  },
+                  "heading"
+                ]
+              },
+              {
+                "!==": [
+                  {
+                    "var": "type"
+                  },
+                  "tool"
+                ]
+              },
+              {
+                "!==": [
+                  {
+                    "var": "type"
+                  },
+                  "link"
+                ]
+              }
+            ]
+          }
         },
         {
           "component": "text",
           "valueType": "string",
           "name": "imageAlt",
           "label": "Image alt text",
-          "value": ""
+          "value": "",
+          "condition": {
+            "and": [
+              {
+                "!==": [
+                  {
+                    "var": "type"
+                  },
+                  "utility"
+                ]
+              },
+              {
+                "!==": [
+                  {
+                    "var": "type"
+                  },
+                  "top"
+                ]
+              },
+              {
+                "!==": [
+                  {
+                    "var": "type"
+                  },
+                  "side"
+                ]
+              },
+              {
+                "!==": [
+                  {
+                    "var": "type"
+                  },
+                  "column"
+                ]
+              },
+              {
+                "!==": [
+                  {
+                    "var": "type"
+                  },
+                  "heading"
+                ]
+              },
+              {
+                "!==": [
+                  {
+                    "var": "type"
+                  },
+                  "tool"
+                ]
+              },
+              {
+                "!==": [
+                  {
+                    "var": "type"
+                  },
+                  "link"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "component": "text",
+          "valueType": "string",
+          "name": "linkUrl",
+          "label": "Link",
+          "value": "",
+          "required": true,
+          "description": "Required for a Link item. Type the link, e.g. /shop or https://www.lg.com/vn",
+          "condition": {
+            "===": [
+              {
+                "var": "type"
+              },
+              "link"
+            ]
+          }
+        },
+        {
+          "component": "boolean",
+          "valueType": "boolean",
+          "name": "newTab",
+          "label": "Open in new tab",
+          "value": false,
+          "description": "Opens the link in a new tab and shows the arrow icon after the text",
+          "condition": {
+            "and": [
+              {
+                "!==": [
+                  {
+                    "var": "type"
+                  },
+                  "brand"
+                ]
+              },
+              {
+                "!==": [
+                  {
+                    "var": "type"
+                  },
+                  "side"
+                ]
+              },
+              {
+                "!==": [
+                  {
+                    "var": "type"
+                  },
+                  "column"
+                ]
+              },
+              {
+                "!==": [
+                  {
+                    "var": "type"
+                  },
+                  "heading"
+                ]
+              }
+            ]
+          }
         }
       ]
     }

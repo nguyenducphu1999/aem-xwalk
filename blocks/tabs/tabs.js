@@ -1,7 +1,10 @@
+import { createOptimizedPicture } from '../../scripts/aem.js';
 import { moveInstrumentation } from '../../scripts/scripts.js';
 
 /**
- * Tabs. Each row = 1 tab: [tab name | content]
+ * Tabs (LG style): tab names on top with a red underline on the active one,
+ * and a large rounded card below: background image + text on the left.
+ * Each row = 1 tab: [tab title | text | card image (+alt) | text colour]
  * @param {Element} block
  */
 export default function decorate(block) {
@@ -14,15 +17,34 @@ export default function decorate(block) {
   const panels = [];
 
   [...block.children].forEach((row, i) => {
-    const [labelCell, contentCell] = row.children;
+    const [labelCell, contentCell, imageCell, themeCell] = row.children;
     const label = labelCell?.textContent.trim() || `Tab ${i + 1}`;
 
-    const panel = contentCell || document.createElement('div');
+    const panel = document.createElement('div');
     panel.className = 'tabs-panel';
     panel.id = `${uid}-panel-${i}`;
     panel.setAttribute('role', 'tabpanel');
     panel.setAttribute('aria-labelledby', `${uid}-tab-${i}`);
     panel.hidden = i !== 0;
+
+    const card = document.createElement('div');
+    card.className = 'tabs-card';
+    if (/light/i.test(themeCell?.textContent || '')) card.classList.add('is-light-text');
+
+    const img = imageCell?.querySelector('img');
+    if (img) {
+      const media = document.createElement('div');
+      media.className = 'tabs-card-image';
+      const optimized = createOptimizedPicture(img.src, img.alt, i === 0, [{ media: '(width >= 900px)', width: '2000' }, { width: '900' }]);
+      moveInstrumentation(img, optimized.querySelector('img'));
+      media.append(optimized);
+      card.append(media);
+    }
+    if (contentCell) {
+      contentCell.className = 'tabs-card-content';
+      card.append(contentCell);
+    }
+    panel.append(card);
 
     const tab = document.createElement('button');
     tab.type = 'button';

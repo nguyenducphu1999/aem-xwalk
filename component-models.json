@@ -161,64 +161,6 @@
     ]
   },
   {
-    "id": "carousel",
-    "fields": [
-      {
-        "component": "multiselect",
-        "name": "classes",
-        "label": "Style",
-        "description": "Image only: hide the text card when the banner image already contains text",
-        "options": [
-          {
-            "name": "Image only",
-            "value": "image-only"
-          }
-        ]
-      }
-    ]
-  },
-  {
-    "id": "carousel-slide",
-    "fields": [
-      {
-        "component": "reference",
-        "valueType": "string",
-        "name": "image",
-        "label": "Image (desktop)",
-        "multi": false
-      },
-      {
-        "component": "text",
-        "valueType": "string",
-        "name": "imageAlt",
-        "label": "Image alt",
-        "value": ""
-      },
-      {
-        "component": "richtext",
-        "name": "text",
-        "value": "",
-        "label": "Text",
-        "valueType": "string",
-        "description": "Title, description and buttons. The first link is the click target of the whole slide"
-      },
-      {
-        "component": "reference",
-        "valueType": "string",
-        "name": "mobileImage",
-        "label": "Image (mobile, optional)",
-        "multi": false
-      },
-      {
-        "component": "text",
-        "valueType": "string",
-        "name": "mobileImageAlt",
-        "label": "Image (mobile) alt",
-        "value": ""
-      }
-    ]
-  },
-  {
     "id": "category-tile",
     "fields": [
       {
@@ -273,19 +215,11 @@
         "name": "type",
         "label": "Item type",
         "value": "link",
-        "description": "The order of the items defines the structure: New column, then Column heading and Link",
+        "description": "The order of the items defines the structure: New column, then Column heading and Link. Language and country are detected from the page",
         "options": [
           {
-            "name": "Top note",
-            "value": "note"
-          },
-          {
-            "name": "About (About LG...)",
-            "value": "about"
-          },
-          {
-            "name": "Contact (Phone, Email...)",
-            "value": "contact"
+            "name": "Disclaimer bar (note, About LG, Contact...)",
+            "value": "disclaimer"
           },
           {
             "name": "New column",
@@ -300,10 +234,6 @@
             "value": "link"
           },
           {
-            "name": "Language, country",
-            "value": "language"
-          },
-          {
             "name": "Social link",
             "value": "social"
           },
@@ -312,12 +242,8 @@
             "value": "legal"
           },
           {
-            "name": "Copyright, address (dark bar)",
+            "name": "Copyright / badge (dark bar)",
             "value": "copyright"
-          },
-          {
-            "name": "Badge, logo (dark bar)",
-            "value": "badge"
           }
         ]
       },
@@ -327,7 +253,19 @@
         "name": "label",
         "label": "Display text",
         "value": "",
-        "description": "Item name or line text. Social link: the network name (Facebook, YouTube, Instagram, LinkedIn, Zalo) so the icon is picked automatically"
+        "description": "Disclaimer: bold title (optional). Link, legal link: the text. Copyright: the text line, or the caption of a badge image",
+        "condition": {
+          "and": [
+            {
+              "!==": [
+                {
+                  "var": "type"
+                },
+                "social"
+              ]
+            }
+          ]
+        }
       },
       {
         "component": "text",
@@ -335,15 +273,103 @@
         "name": "url",
         "label": "Link",
         "value": "",
-        "description": "Type the link, e.g. /terms or https://www.facebook.com/lg. Leave empty if there is no link"
+        "description": "Type the link, e.g. /terms or https://www.facebook.com/lg. Leave empty if there is no link",
+        "condition": {
+          "and": [
+            {
+              "!==": [
+                {
+                  "var": "type"
+                },
+                "disclaimer"
+              ]
+            },
+            {
+              "!==": [
+                {
+                  "var": "type"
+                },
+                "column"
+              ]
+            },
+            {
+              "!==": [
+                {
+                  "var": "type"
+                },
+                "heading"
+              ]
+            },
+            {
+              "!==": [
+                {
+                  "var": "type"
+                },
+                "link"
+              ]
+            }
+          ]
+        }
       },
       {
-        "component": "text",
+        "component": "textarea",
         "valueType": "string",
         "name": "description",
         "label": "Description",
         "value": "",
-        "description": "About only: the description paragraph. The link of this item is shown as More"
+        "description": "Disclaimer: the text. One paragraph per line. E-mail addresses and URLs inside become links",
+        "condition": {
+          "and": [
+            {
+              "!==": [
+                {
+                  "var": "type"
+                },
+                "column"
+              ]
+            },
+            {
+              "!==": [
+                {
+                  "var": "type"
+                },
+                "heading"
+              ]
+            },
+            {
+              "!==": [
+                {
+                  "var": "type"
+                },
+                "link"
+              ]
+            },
+            {
+              "!==": [
+                {
+                  "var": "type"
+                },
+                "social"
+              ]
+            },
+            {
+              "!==": [
+                {
+                  "var": "type"
+                },
+                "legal"
+              ]
+            },
+            {
+              "!==": [
+                {
+                  "var": "type"
+                },
+                "copyright"
+              ]
+            }
+          ]
+        }
       },
       {
         "component": "reference",
@@ -351,14 +377,163 @@
         "name": "image",
         "label": "Image",
         "multi": false,
-        "description": "Badge, logo only"
+        "description": "Copyright / badge: the badge logo (the item becomes a badge). Social link: optional custom icon",
+        "condition": {
+          "and": [
+            {
+              "!==": [
+                {
+                  "var": "type"
+                },
+                "disclaimer"
+              ]
+            },
+            {
+              "!==": [
+                {
+                  "var": "type"
+                },
+                "column"
+              ]
+            },
+            {
+              "!==": [
+                {
+                  "var": "type"
+                },
+                "heading"
+              ]
+            },
+            {
+              "!==": [
+                {
+                  "var": "type"
+                },
+                "link"
+              ]
+            },
+            {
+              "!==": [
+                {
+                  "var": "type"
+                },
+                "legal"
+              ]
+            }
+          ]
+        }
       },
       {
         "component": "text",
         "valueType": "string",
         "name": "imageAlt",
         "label": "Image alt text",
-        "value": ""
+        "value": "",
+        "condition": {
+          "and": [
+            {
+              "!==": [
+                {
+                  "var": "type"
+                },
+                "disclaimer"
+              ]
+            },
+            {
+              "!==": [
+                {
+                  "var": "type"
+                },
+                "column"
+              ]
+            },
+            {
+              "!==": [
+                {
+                  "var": "type"
+                },
+                "heading"
+              ]
+            },
+            {
+              "!==": [
+                {
+                  "var": "type"
+                },
+                "link"
+              ]
+            },
+            {
+              "!==": [
+                {
+                  "var": "type"
+                },
+                "legal"
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "linkUrl",
+        "label": "Link",
+        "value": "",
+        "required": true,
+        "description": "Required for a Link item. Type the link, e.g. /shop or https://www.lg.com/vn",
+        "condition": {
+          "===": [
+            {
+              "var": "type"
+            },
+            "link"
+          ]
+        }
+      },
+      {
+        "component": "boolean",
+        "valueType": "boolean",
+        "name": "newTab",
+        "label": "Open in new tab",
+        "value": false,
+        "description": "Opens the link in a new tab and shows the arrow icon after the text",
+        "condition": {
+          "and": [
+            {
+              "!==": [
+                {
+                  "var": "type"
+                },
+                "disclaimer"
+              ]
+            },
+            {
+              "!==": [
+                {
+                  "var": "type"
+                },
+                "column"
+              ]
+            },
+            {
+              "!==": [
+                {
+                  "var": "type"
+                },
+                "heading"
+              ]
+            },
+            {
+              "!==": [
+                {
+                  "var": "type"
+                },
+                "social"
+              ]
+            }
+          ]
+        }
       }
     ]
   },
@@ -431,7 +606,19 @@
         "name": "label",
         "label": "Display text",
         "value": "",
-        "description": "Item name. For an announcement it is the announcement text; for the logo it is the alt text"
+        "description": "Item name. For an announcement it is the announcement text. Required for Link",
+        "condition": {
+          "and": [
+            {
+              "!==": [
+                {
+                  "var": "type"
+                },
+                "brand"
+              ]
+            }
+          ]
+        }
       },
       {
         "component": "text",
@@ -442,6 +629,14 @@
         "description": "Type the link, e.g. /shop or https://www.lg.com/vn. Leave empty if the item has no link",
         "condition": {
           "and": [
+            {
+              "!==": [
+                {
+                  "var": "type"
+                },
+                "side"
+              ]
+            },
             {
               "!==": [
                 {
@@ -463,7 +658,7 @@
                 {
                   "var": "type"
                 },
-                "side"
+                "link"
               ]
             }
           ]
@@ -496,6 +691,38 @@
                 {
                   "var": "type"
                 },
+                "brand"
+              ]
+            },
+            {
+              "!==": [
+                {
+                  "var": "type"
+                },
+                "utility"
+              ]
+            },
+            {
+              "!==": [
+                {
+                  "var": "type"
+                },
+                "top"
+              ]
+            },
+            {
+              "!==": [
+                {
+                  "var": "type"
+                },
+                "side"
+              ]
+            },
+            {
+              "!==": [
+                {
+                  "var": "type"
+                },
                 "column"
               ]
             },
@@ -512,7 +739,15 @@
                 {
                   "var": "type"
                 },
-                "side"
+                "tool"
+              ]
+            },
+            {
+              "!==": [
+                {
+                  "var": "type"
+                },
+                "promo"
               ]
             }
           ]
@@ -532,6 +767,38 @@
                 {
                   "var": "type"
                 },
+                "brand"
+              ]
+            },
+            {
+              "!==": [
+                {
+                  "var": "type"
+                },
+                "utility"
+              ]
+            },
+            {
+              "!==": [
+                {
+                  "var": "type"
+                },
+                "top"
+              ]
+            },
+            {
+              "!==": [
+                {
+                  "var": "type"
+                },
+                "side"
+              ]
+            },
+            {
+              "!==": [
+                {
+                  "var": "type"
+                },
                 "column"
               ]
             },
@@ -548,7 +815,7 @@
                 {
                   "var": "type"
                 },
-                "side"
+                "tool"
               ]
             },
             {
@@ -568,9 +835,33 @@
         "name": "image",
         "label": "Image",
         "multi": false,
-        "description": "Logo or promo card image",
+        "description": "Logo or promo card image (a promo card also needs the alt text)",
         "condition": {
           "and": [
+            {
+              "!==": [
+                {
+                  "var": "type"
+                },
+                "utility"
+              ]
+            },
+            {
+              "!==": [
+                {
+                  "var": "type"
+                },
+                "top"
+              ]
+            },
+            {
+              "!==": [
+                {
+                  "var": "type"
+                },
+                "side"
+              ]
+            },
             {
               "!==": [
                 {
@@ -592,7 +883,7 @@
                 {
                   "var": "type"
                 },
-                "side"
+                "tool"
               ]
             },
             {
@@ -619,6 +910,30 @@
                 {
                   "var": "type"
                 },
+                "utility"
+              ]
+            },
+            {
+              "!==": [
+                {
+                  "var": "type"
+                },
+                "top"
+              ]
+            },
+            {
+              "!==": [
+                {
+                  "var": "type"
+                },
+                "side"
+              ]
+            },
+            {
+              "!==": [
+                {
+                  "var": "type"
+                },
                 "column"
               ]
             },
@@ -635,7 +950,7 @@
                 {
                   "var": "type"
                 },
-                "side"
+                "tool"
               ]
             },
             {
@@ -648,6 +963,67 @@
             }
           ]
         }
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "linkUrl",
+        "label": "Link",
+        "value": "",
+        "required": true,
+        "description": "Required for a Link item. Type the link, e.g. /shop or https://www.lg.com/vn",
+        "condition": {
+          "===": [
+            {
+              "var": "type"
+            },
+            "link"
+          ]
+        }
+      },
+      {
+        "component": "boolean",
+        "valueType": "boolean",
+        "name": "newTab",
+        "label": "Open in new tab",
+        "value": false,
+        "description": "Opens the link in a new tab and shows the arrow icon after the text",
+        "condition": {
+          "and": [
+            {
+              "!==": [
+                {
+                  "var": "type"
+                },
+                "brand"
+              ]
+            },
+            {
+              "!==": [
+                {
+                  "var": "type"
+                },
+                "side"
+              ]
+            },
+            {
+              "!==": [
+                {
+                  "var": "type"
+                },
+                "column"
+              ]
+            },
+            {
+              "!==": [
+                {
+                  "var": "type"
+                },
+                "heading"
+              ]
+            }
+          ]
+        }
       }
     ]
   },
@@ -655,90 +1031,15 @@
     "id": "hero",
     "fields": [
       {
-        "component": "reference",
-        "valueType": "string",
-        "name": "image",
-        "label": "Background image",
-        "multi": false
-      },
-      {
-        "component": "text",
-        "valueType": "string",
-        "name": "imageAlt",
-        "label": "Image alt",
-        "value": ""
-      },
-      {
-        "component": "text",
-        "valueType": "string",
-        "name": "title",
-        "label": "Title",
-        "value": ""
-      },
-      {
-        "component": "select",
-        "valueType": "string",
-        "name": "titleType",
-        "label": "Title level",
-        "value": "h1",
-        "options": [
-          {
-            "name": "H1",
-            "value": "h1"
-          },
-          {
-            "name": "H2",
-            "value": "h2"
-          }
-        ]
-      },
-      {
-        "component": "richtext",
-        "valueType": "string",
-        "name": "description",
-        "label": "Description",
-        "value": ""
-      },
-      {
-        "component": "aem-content",
-        "valueType": "string",
-        "name": "cta",
-        "label": "Button link"
-      },
-      {
-        "component": "text",
-        "valueType": "string",
-        "name": "ctaText",
-        "label": "Button text",
-        "value": ""
-      },
-      {
-        "component": "select",
-        "valueType": "string",
-        "name": "ctaType",
-        "label": "Button style",
-        "value": "primary",
-        "options": [
-          {
-            "name": "Primary",
-            "value": "primary"
-          },
-          {
-            "name": "Secondary",
-            "value": "secondary"
-          },
-          {
-            "name": "Link",
-            "value": "default"
-          }
-        ]
-      },
-      {
         "component": "multiselect",
         "name": "classes",
-        "label": "Variant",
-        "description": "Centered: center the content. Compact: reduced height",
+        "label": "Style",
+        "description": "1 slide = static banner, 2+ slides = carousel. Image only: hide the text card when the banner image already contains text. Centered: center the text card. Compact: reduced height",
         "options": [
+          {
+            "name": "Image only",
+            "value": "image-only"
+          },
           {
             "name": "Centered",
             "value": "centered"
@@ -752,167 +1053,13 @@
     ]
   },
   {
-    "id": "buy-item",
-    "fields": [
-      {
-        "component": "select",
-        "valueType": "string",
-        "name": "type",
-        "label": "Item type",
-        "value": "feature",
-        "description": "Items of the same type are grouped together; for options, add the Option group title first, then its Options",
-        "options": [
-          {
-            "name": "Breadcrumb",
-            "value": "crumb"
-          },
-          {
-            "name": "Gallery image",
-            "value": "image"
-          },
-          {
-            "name": "Product name",
-            "value": "title"
-          },
-          {
-            "name": "Model number",
-            "value": "model"
-          },
-          {
-            "name": "Star rating",
-            "value": "rating"
-          },
-          {
-            "name": "Key feature (bullet point)",
-            "value": "feature"
-          },
-          {
-            "name": "Link (Learn more, Specs...)",
-            "value": "link"
-          },
-          {
-            "name": "Option group title (Size...)",
-            "value": "option-title"
-          },
-          {
-            "name": "Option (48 inch, 55 inch...)",
-            "value": "option"
-          },
-          {
-            "name": "Current price",
-            "value": "price"
-          },
-          {
-            "name": "Original price",
-            "value": "old-price"
-          },
-          {
-            "name": "Discount label",
-            "value": "discount"
-          },
-          {
-            "name": "Member price",
-            "value": "member"
-          },
-          {
-            "name": "Member banner",
-            "value": "member-banner"
-          },
-          {
-            "name": "Installment: open button",
-            "value": "installment"
-          },
-          {
-            "name": "Installment: step",
-            "value": "installment-step"
-          },
-          {
-            "name": "Installment: term",
-            "value": "installment-term"
-          },
-          {
-            "name": "Installment: bank",
-            "value": "installment-bank"
-          },
-          {
-            "name": "Installment: note",
-            "value": "installment-note"
-          },
-          {
-            "name": "Service (warranty, installation...)",
-            "value": "service"
-          },
-          {
-            "name": "Delivery",
-            "value": "delivery"
-          },
-          {
-            "name": "Primary button (Buy now)",
-            "value": "cta-primary"
-          },
-          {
-            "name": "Secondary button (Add to cart)",
-            "value": "cta-secondary"
-          }
-        ]
-      },
-      {
-        "component": "text",
-        "valueType": "string",
-        "name": "label",
-        "label": "Display text",
-        "value": "",
-        "description": "Main text of the item (name, price, service title, step name...)"
-      },
-      {
-        "component": "text",
-        "valueType": "string",
-        "name": "url",
-        "label": "Link",
-        "value": "",
-        "description": "Type the link, e.g. /vn/tv-va-loa-thanh/ or https://... Option: link to the product page for that size"
-      },
-      {
-        "component": "text",
-        "valueType": "string",
-        "name": "value",
-        "label": "Secondary value",
-        "value": "",
-        "description": "Option: type selected for the currently selected option. Service: the price or Free. Member price: the amount"
-      },
-      {
-        "component": "text",
-        "valueType": "string",
-        "name": "description",
-        "label": "Description",
-        "value": "",
-        "description": "Rating: the number of reviews. Price: a note below the price. Service, delivery, banner, installment: the description text"
-      },
-      {
-        "component": "reference",
-        "valueType": "string",
-        "name": "image",
-        "label": "Image",
-        "multi": false,
-        "description": "Gallery image or bank logo"
-      },
-      {
-        "component": "text",
-        "valueType": "string",
-        "name": "imageAlt",
-        "label": "Image alt text",
-        "value": ""
-      }
-    ]
-  },
-  {
-    "id": "product",
+    "id": "hero-slide",
     "fields": [
       {
         "component": "reference",
         "valueType": "string",
         "name": "image",
-        "label": "Image",
+        "label": "Image (desktop)",
         "multi": false
       },
       {
@@ -926,48 +1073,23 @@
         "component": "richtext",
         "name": "text",
         "value": "",
-        "label": "Details",
+        "label": "Text",
         "valueType": "string",
-        "description": "One paragraph per line: product name; Badge:, Model:, Rating: 4.5 (145), Discount:, Price:, Old price:, Member price:, Installment:; plain link = Learn more; bold link = Buy now"
-      }
-    ]
-  },
-  {
-    "id": "spec-item",
-    "fields": [
+        "description": "Title, description and buttons. The first link is the click target of the whole slide"
+      },
       {
-        "component": "select",
+        "component": "reference",
         "valueType": "string",
-        "name": "type",
-        "label": "Item type",
-        "value": "spec",
-        "options": [
-          {
-            "name": "Spec group",
-            "value": "group"
-          },
-          {
-            "name": "Spec",
-            "value": "spec"
-          }
-        ],
-        "description": "A group starts a new section; the Specs after it belong to that group"
+        "name": "mobileImage",
+        "label": "Image (mobile, optional)",
+        "multi": false
       },
       {
         "component": "text",
         "valueType": "string",
-        "name": "label",
-        "label": "Name",
-        "value": "",
-        "description": "Group name or spec name"
-      },
-      {
-        "component": "text",
-        "valueType": "string",
-        "name": "value",
-        "label": "Value",
-        "value": "",
-        "description": "The spec value (leave empty for a group)"
+        "name": "mobileImageAlt",
+        "label": "Image (mobile) alt",
+        "value": ""
       }
     ]
   },
@@ -1015,6 +1137,23 @@
     ]
   },
   {
+    "id": "tabs",
+    "fields": [
+      {
+        "component": "multiselect",
+        "name": "classes",
+        "label": "Style",
+        "description": "Light: no black band behind the tabs",
+        "options": [
+          {
+            "name": "Light background",
+            "value": "light"
+          }
+        ]
+      }
+    ]
+  },
+  {
     "id": "tab",
     "fields": [
       {
@@ -1028,8 +1167,40 @@
         "component": "richtext",
         "name": "content",
         "value": "",
-        "label": "Content",
-        "valueType": "string"
+        "label": "Text",
+        "valueType": "string",
+        "description": "Small line above the title, then the title (heading) and a button. Use a heading for the big title"
+      },
+      {
+        "component": "reference",
+        "valueType": "string",
+        "name": "image",
+        "label": "Card image",
+        "multi": false
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "imageAlt",
+        "label": "Card image alt text",
+        "value": ""
+      },
+      {
+        "component": "select",
+        "valueType": "string",
+        "name": "textTheme",
+        "label": "Text colour",
+        "value": "dark",
+        "options": [
+          {
+            "name": "Dark text (light image)",
+            "value": "dark"
+          },
+          {
+            "name": "White text (dark image)",
+            "value": "light"
+          }
+        ]
       }
     ]
   }

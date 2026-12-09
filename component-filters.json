@@ -16,27 +16,17 @@
       "cards",
       "columns",
       "fragment",
-      "carousel",
       "category-tiles",
-      "product-carousel",
       "promo-banner",
       "tabs",
       "header-menu",
-      "footer-menu",
-      "product-buy",
-      "product-specs"
+      "footer-menu"
     ]
   },
   {
     "id": "cards",
     "components": [
       "card"
-    ]
-  },
-  {
-    "id": "carousel",
-    "components": [
-      "carousel-slide"
     ]
   },
   {
@@ -73,21 +63,9 @@
     ]
   },
   {
-    "id": "product-buy",
+    "id": "hero",
     "components": [
-      "buy-item"
-    ]
-  },
-  {
-    "id": "product-carousel",
-    "components": [
-      "product"
-    ]
-  },
-  {
-    "id": "product-specs",
-    "components": [
-      "spec-item"
+      "hero-slide"
     ]
   },
   {

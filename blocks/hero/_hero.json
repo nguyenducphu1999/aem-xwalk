@@ -9,7 +9,23 @@
             "resourceType": "core/franklin/components/block/v1/block",
             "template": {
               "name": "Hero",
-              "model": "hero"
+              "model": "hero",
+              "filter": "hero"
+            }
+          }
+        }
+      }
+    },
+    {
+      "title": "Hero Slide",
+      "id": "hero-slide",
+      "plugins": {
+        "xwalk": {
+          "page": {
+            "resourceType": "core/franklin/components/block/v1/block/item",
+            "template": {
+              "name": "Hero Slide",
+              "model": "hero-slide"
             }
           }
         }
@@ -21,10 +37,26 @@
       "id": "hero",
       "fields": [
         {
+          "component": "multiselect",
+          "name": "classes",
+          "label": "Style",
+          "description": "1 slide = static banner, 2+ slides = carousel. Image only: hide the text card when the banner image already contains text. Centered: center the text card. Compact: reduced height",
+          "options": [
+            { "name": "Image only", "value": "image-only" },
+            { "name": "Centered", "value": "centered" },
+            { "name": "Compact", "value": "compact" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hero-slide",
+      "fields": [
+        {
           "component": "reference",
           "valueType": "string",
           "name": "image",
-          "label": "Background image",
+          "label": "Image (desktop)",
           "multi": false
         },
         {
@@ -35,67 +67,36 @@
           "value": ""
         },
         {
-          "component": "text",
-          "valueType": "string",
-          "name": "title",
-          "label": "Title",
-          "value": ""
-        },
-        {
-          "component": "select",
-          "valueType": "string",
-          "name": "titleType",
-          "label": "Title level",
-          "value": "h1",
-          "options": [
-            { "name": "H1", "value": "h1" },
-            { "name": "H2", "value": "h2" }
-          ]
-        },
-        {
           "component": "richtext",
+          "name": "text",
+          "value": "",
+          "label": "Text",
           "valueType": "string",
-          "name": "description",
-          "label": "Description",
-          "value": ""
+          "description": "Title, description and buttons. The first link is the click target of the whole slide"
         },
         {
-          "component": "aem-content",
+          "component": "reference",
           "valueType": "string",
-          "name": "cta",
-          "label": "Button link"
+          "name": "mobileImage",
+          "label": "Image (mobile, optional)",
+          "multi": false
         },
         {
           "component": "text",
           "valueType": "string",
-          "name": "ctaText",
-          "label": "Button text",
+          "name": "mobileImageAlt",
+          "label": "Image (mobile) alt",
           "value": ""
-        },
-        {
-          "component": "select",
-          "valueType": "string",
-          "name": "ctaType",
-          "label": "Button style",
-          "value": "primary",
-          "options": [
-            { "name": "Primary", "value": "primary" },
-            { "name": "Secondary", "value": "secondary" },
-            { "name": "Link", "value": "default" }
-          ]
-        },
-        {
-          "component": "multiselect",
-          "name": "classes",
-          "label": "Variant",
-          "description": "Centered: center the content. Compact: reduced height",
-          "options": [
-            { "name": "Centered", "value": "centered" },
-            { "name": "Compact", "value": "compact" }
-          ]
         }
       ]
     }
   ],
-  "filters": []
+  "filters": [
+    {
+      "id": "hero",
+      "components": [
+        "hero-slide"
+      ]
+    }
+  ]
 }

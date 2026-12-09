@@ -41,19 +41,36 @@
           "name": "type",
           "label": "Item type",
           "value": "link",
-          "description": "The order of the items defines the structure: New column, then Column heading and Link",
+          "description": "The order of the items defines the structure: New column, then Column heading and Link. Language and country are detected from the page",
           "options": [
-            { "name": "Top note", "value": "note" },
-            { "name": "About (About LG...)", "value": "about" },
-            { "name": "Contact (Phone, Email...)", "value": "contact" },
-            { "name": "New column", "value": "column" },
-            { "name": "Column heading", "value": "heading" },
-            { "name": "Link", "value": "link" },
-            { "name": "Language, country", "value": "language" },
-            { "name": "Social link", "value": "social" },
-            { "name": "Legal link (dark bar)", "value": "legal" },
-            { "name": "Copyright, address (dark bar)", "value": "copyright" },
-            { "name": "Badge, logo (dark bar)", "value": "badge" }
+            {
+              "name": "Disclaimer bar (note, About LG, Contact...)",
+              "value": "disclaimer"
+            },
+            {
+              "name": "New column",
+              "value": "column"
+            },
+            {
+              "name": "Column heading",
+              "value": "heading"
+            },
+            {
+              "name": "Link",
+              "value": "link"
+            },
+            {
+              "name": "Social link",
+              "value": "social"
+            },
+            {
+              "name": "Legal link (dark bar)",
+              "value": "legal"
+            },
+            {
+              "name": "Copyright / badge (dark bar)",
+              "value": "copyright"
+            }
           ]
         },
         {
@@ -62,7 +79,19 @@
           "name": "label",
           "label": "Display text",
           "value": "",
-          "description": "Item name or line text. Social link: the network name (Facebook, YouTube, Instagram, LinkedIn, Zalo) so the icon is picked automatically"
+          "description": "Disclaimer: bold title (optional). Link, legal link: the text. Copyright: the text line, or the caption of a badge image",
+          "condition": {
+            "and": [
+              {
+                "!==": [
+                  {
+                    "var": "type"
+                  },
+                  "social"
+                ]
+              }
+            ]
+          }
         },
         {
           "component": "text",
@@ -70,15 +99,103 @@
           "name": "url",
           "label": "Link",
           "value": "",
-          "description": "Type the link, e.g. /terms or https://www.facebook.com/lg. Leave empty if there is no link"
+          "description": "Type the link, e.g. /terms or https://www.facebook.com/lg. Leave empty if there is no link",
+          "condition": {
+            "and": [
+              {
+                "!==": [
+                  {
+                    "var": "type"
+                  },
+                  "disclaimer"
+                ]
+              },
+              {
+                "!==": [
+                  {
+                    "var": "type"
+                  },
+                  "column"
+                ]
+              },
+              {
+                "!==": [
+                  {
+                    "var": "type"
+                  },
+                  "heading"
+                ]
+              },
+              {
+                "!==": [
+                  {
+                    "var": "type"
+                  },
+                  "link"
+                ]
+              }
+            ]
+          }
         },
         {
-          "component": "text",
+          "component": "textarea",
           "valueType": "string",
           "name": "description",
           "label": "Description",
           "value": "",
-          "description": "About only: the description paragraph. The link of this item is shown as More"
+          "description": "Disclaimer: the text. One paragraph per line. E-mail addresses and URLs inside become links",
+          "condition": {
+            "and": [
+              {
+                "!==": [
+                  {
+                    "var": "type"
+                  },
+                  "column"
+                ]
+              },
+              {
+                "!==": [
+                  {
+                    "var": "type"
+                  },
+                  "heading"
+                ]
+              },
+              {
+                "!==": [
+                  {
+                    "var": "type"
+                  },
+                  "link"
+                ]
+              },
+              {
+                "!==": [
+                  {
+                    "var": "type"
+                  },
+                  "social"
+                ]
+              },
+              {
+                "!==": [
+                  {
+                    "var": "type"
+                  },
+                  "legal"
+                ]
+              },
+              {
+                "!==": [
+                  {
+                    "var": "type"
+                  },
+                  "copyright"
+                ]
+              }
+            ]
+          }
         },
         {
           "component": "reference",
@@ -86,14 +203,163 @@
           "name": "image",
           "label": "Image",
           "multi": false,
-          "description": "Badge, logo only"
+          "description": "Copyright / badge: the badge logo (the item becomes a badge). Social link: optional custom icon",
+          "condition": {
+            "and": [
+              {
+                "!==": [
+                  {
+                    "var": "type"
+                  },
+                  "disclaimer"
+                ]
+              },
+              {
+                "!==": [
+                  {
+                    "var": "type"
+                  },
+                  "column"
+                ]
+              },
+              {
+                "!==": [
+                  {
+                    "var": "type"
+                  },
+                  "heading"
+                ]
+              },
+              {
+                "!==": [
+                  {
+                    "var": "type"
+                  },
+                  "link"
+                ]
+              },
+              {
+                "!==": [
+                  {
+                    "var": "type"
+                  },
+                  "legal"
+                ]
+              }
+            ]
+          }
         },
         {
           "component": "text",
           "valueType": "string",
           "name": "imageAlt",
           "label": "Image alt text",
-          "value": ""
+          "value": "",
+          "condition": {
+            "and": [
+              {
+                "!==": [
+                  {
+                    "var": "type"
+                  },
+                  "disclaimer"
+                ]
+              },
+              {
+                "!==": [
+                  {
+                    "var": "type"
+                  },
+                  "column"
+                ]
+              },
+              {
+                "!==": [
+                  {
+                    "var": "type"
+                  },
+                  "heading"
+                ]
+              },
+              {
+                "!==": [
+                  {
+                    "var": "type"
+                  },
+                  "link"
+                ]
+              },
+              {
+                "!==": [
+                  {
+                    "var": "type"
+                  },
+                  "legal"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "component": "text",
+          "valueType": "string",
+          "name": "linkUrl",
+          "label": "Link",
+          "value": "",
+          "required": true,
+          "description": "Required for a Link item. Type the link, e.g. /shop or https://www.lg.com/vn",
+          "condition": {
+            "===": [
+              {
+                "var": "type"
+              },
+              "link"
+            ]
+          }
+        },
+        {
+          "component": "boolean",
+          "valueType": "boolean",
+          "name": "newTab",
+          "label": "Open in new tab",
+          "value": false,
+          "description": "Opens the link in a new tab and shows the arrow icon after the text",
+          "condition": {
+            "and": [
+              {
+                "!==": [
+                  {
+                    "var": "type"
+                  },
+                  "disclaimer"
+                ]
+              },
+              {
+                "!==": [
+                  {
+                    "var": "type"
+                  },
+                  "column"
+                ]
+              },
+              {
+                "!==": [
+                  {
+                    "var": "type"
+                  },
+                  "heading"
+                ]
+              },
+              {
+                "!==": [
+                  {
+                    "var": "type"
+                  },
+                  "social"
+                ]
+              }
+            ]
+          }
         }
       ]
     }
