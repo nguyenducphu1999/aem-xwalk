@@ -303,7 +303,30 @@
   min-height: 1.3em;
   color: #4a4a4a;
   font-size: var(--body-font-size-xs);
+  line-height: 1.5;
+}
+
+/* installment text from the API: "or 30 payments of £120.00 with" + payment logos */
+.product-list .pl-installment .payment-txt,
+.product-list .pl-installment a {
+  color: inherit;
   text-decoration: underline;
+}
+
+.product-list .pl-installment .payment-logo,
+.product-list .pl-installment .cmp-image {
+  display: inline-block;
+  margin-left: 4px;
+  vertical-align: middle;
+}
+
+.product-list .pl-installment img {
+  display: inline-block;
+  width: auto;
+  max-width: 70px;
+  height: 14px;
+  vertical-align: middle;
+  object-fit: contain;
 }
 
 .product-list .pl-actions {
