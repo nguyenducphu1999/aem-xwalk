@@ -19,12 +19,9 @@ import { createOptimizedPicture } from '../../scripts/aem.js';
 
 const DEFAULT_LIMIT = 8;
 const PER_VIEW = { desktop: [4, 1, 6], mobile: [1.2, 1, 3] }; // [default, min, max]
-const RAW_TYPES = {
-  json: 'application/json',
-  text: 'text/plain',
-  xml: 'application/xml',
-  html: 'text/html',
-  javascript: 'application/javascript',
+// prices are written the way the currency's country writes them, whatever the page language
+const CURRENCY_LOCALE = {
+  GBP: 'en-GB', USD: 'en-US', EUR: 'en-IE', VND: 'vi-VN', AUD: 'en-AU', CAD: 'en-CA', INR: 'en-IN',
 };
 const ENERGY_COLORS = {
   A: '#00a651', B: '#50b848', C: '#bed630', D: '#fff200', E: '#fdb913', F: '#f37021', G: '#ed1c24',
@@ -74,12 +71,10 @@ function readConfig(block) {
     asset: link('asset'),
     method: (text('method') || 'GET').toUpperCase(),
     headers: text('headers'),
-    bodymode: text('bodymode') || 'none',
     body: text('body'),
-    rawformat: text('rawformat') || 'json',
-    binaryfile: link('binaryfile'),
-    query: text('query'),
-    variables: text('variables'),
+    proxy: text('proxy'),
+    imageurl: link('imageurl'),
+    linkurl: link('linkurl'),
     datapath: text('datapath'),
     limit: limit > 0 ? limit : DEFAULT_LIMIT,
     perDesktop: perView('perdesktop', PER_VIEW.desktop),
@@ -100,44 +95,21 @@ function pairs(text, separator) {
 
 /* ---------- request ---------- */
 
-async function buildBody(config, headers) {
-  const setType = (type) => { if (!headers.has('Content-Type')) headers.set('Content-Type', type); };
-  switch (config.bodymode) {
-    case 'form-data': {
-      // the browser sets the multipart Content-Type with its boundary
-      const form = new FormData();
-      pairs(config.body, /[=:]/).forEach(([k, v]) => form.append(k, v));
-      return form;
-    }
-    case 'urlencoded':
-      setType('application/x-www-form-urlencoded;charset=UTF-8');
-      return new URLSearchParams(pairs(config.body, /[=:]/));
-    case 'raw':
-      setType(RAW_TYPES[config.rawformat] || RAW_TYPES.text);
-      return config.body;
-    case 'binary': {
-      if (!config.binaryfile) return null;
-      const file = await fetch(config.binaryfile);
-      if (!file.ok) throw new Error(`binary file: HTTP ${file.status}`);
-      const blob = await file.blob();
-      if (blob.type) setType(blob.type);
-      return blob;
-    }
-    case 'graphql': {
-      let variables = {};
-      if (config.variables) {
-        try {
-          variables = JSON.parse(config.variables);
-        } catch (e) {
-          throw new Error('GraphQL variables are not valid JSON');
-        }
-      }
-      setType('application/json');
-      return JSON.stringify({ query: config.query, variables });
-    }
-    default:
-      return null;
+// eslint-disable-next-line max-len
+/** The body is sent as typed. Content-Type: the header set by the author, else JSON when the body is JSON, else form fields or text */
+function buildBody(config, headers) {
+  const text = config.body.trim();
+  if (!text) return null;
+  if (headers.has('Content-Type')) return text;
+  try {
+    JSON.parse(text);
+    headers.set('Content-Type', 'application/json');
+  } catch (e) {
+    const isFields = text.split('\n').every((line) => /^[^=:\s]+\s*=/.test(line.trim()));
+    headers.set('Content-Type', isFields ? 'application/x-www-form-urlencoded;charset=UTF-8' : 'text/plain;charset=UTF-8');
+    if (isFields) return new URLSearchParams(pairs(text, /=/)).toString();
   }
+  return text;
 }
 
 async function loadData(config) {
@@ -155,10 +127,18 @@ async function loadData(config) {
   });
   const options = { method: config.method, headers };
   if (!['GET', 'HEAD'].includes(config.method)) {
-    const body = await buildBody(config, headers);
+    const body = buildBody(config, headers);
     if (body !== null) options.body = body;
   }
-  const resp = await fetch(config.endpoint, options);
+  const url = config.proxy ? `${config.proxy}${encodeURIComponent(config.endpoint)}` : config.endpoint;
+  let resp;
+  try {
+    resp = await fetch(url, options);
+  } catch (e) {
+    // eslint-disable-next-line max-len
+    // fetch only throws a bare "Failed to fetch" when the browser blocked the call (CORS) or there is no network
+    throw new Error('the browser could not reach the API. Open the browser console: a "CORS policy" message means the API does not allow this site, so set a Proxy URL (or ask the API owner to allow this origin)');
+  }
   if (!resp.ok) throw new Error(`API: HTTP ${resp.status}`);
   return resp.json();
 }
@@ -200,19 +180,81 @@ function toTabs(data, config) {
   return [{ title: '', products: list }];
 }
 
+// eslint-disable-next-line max-len
+/** Installment text from the API is HTML (payment logos, links): only a small set of tags and attributes is kept */
+const SAFE_TAGS = new Set(['SPAN', 'A', 'BR', 'IMG', 'STRONG', 'B', 'EM', 'I', 'SMALL', 'S', 'U']);
+const SAFE_ATTRS = new Set(['class', 'href', 'target', 'rel', 'src', 'alt', 'title']);
+
+function safeHtml(html) {
+  const doc = new DOMParser().parseFromString(`<body>${html}</body>`, 'text/html');
+  const clean = (node) => {
+    [...node.childNodes].forEach((child) => {
+      if (child.nodeType === Node.TEXT_NODE) return;
+      if (child.nodeType !== Node.ELEMENT_NODE || !SAFE_TAGS.has(child.tagName)) {
+        child.remove();
+        return;
+      }
+      [...child.attributes].forEach((attr) => {
+        const bad = !SAFE_ATTRS.has(attr.name)
+          || (['href', 'src'].includes(attr.name) && !/^(https?:)?\/\/|^\//i.test(attr.value.trim()));
+        if (bad) child.removeAttribute(attr.name);
+      });
+      if (child.target === '_blank') child.rel = 'noopener noreferrer';
+      clean(child);
+    });
+  };
+  clean(doc.body);
+  const frag = document.createDocumentFragment();
+  frag.append(...doc.body.childNodes);
+  return frag;
+}
+
+/** "https://cdn.example.com/{model:lower}.png" -> values of the product filled in */
+function fillPattern(pattern, p) {
+  if (!pattern) return '';
+  return pattern.replace(/\{(\w+)(?::(lower|upper))?\}/g, (m, key, mod) => {
+    let v = String(p[key] ?? '');
+    if (mod === 'lower') v = v.toLowerCase();
+    if (mod === 'upper') v = v.toUpperCase();
+    return encodeURIComponent(v);
+  });
+}
+
 const pick = (obj, ...keys) => {
   const key = keys.find((k) => obj[k] !== undefined && obj[k] !== null && obj[k] !== '');
   return key ? obj[key] : '';
 };
 
-function toProduct(raw) {
-  const image = pick(raw, 'image', 'imageUrl', 'img', 'thumbnail', 'picture');
+// eslint-disable-next-line max-len
+/** Adobe Commerce (Magento) products, like the LG GraphQL API: prices live in price_range.minimum_price */
+function commerceFields(raw) {
+  const min = raw.price_range?.minimum_price;
+  if (!min) return {};
+  const final = min.final_price?.value;
+  const regular = min.regular_price?.value;
+  const member = typeof raw.membership_price === 'object' ? raw.membership_price?.value : raw.membership_price;
+  return {
+    // "OLED65C66LB.AEK.EEUK.UK" -> model "OLED65C66LB"
+    model: typeof raw.sku === 'string' ? raw.sku.split('.')[0] : '',
+    price: final ?? '',
+    oldPrice: regular !== undefined && final !== undefined && regular > final ? regular : '',
+    currency: min.final_price?.currency || '',
+    save: min.discount?.amount_off > 0 ? min.discount.amount_off : '',
+    memberPrice: member > 0 ? member : '',
+    installment: raw.installment?.intro_text || '',
+  };
+}
+
+function toProduct(source) {
+  const raw = { ...source, ...Object.fromEntries(Object.entries(commerceFields(source)).filter(([, v]) => v !== '')) };
+  const image = pick(raw, 'image', 'imageUrl', 'img', 'thumbnail', 'small_image', 'picture');
   const num = (v) => (v === '' ? NaN : Number(String(v).replace(/[^\d.-]/g, '')));
   const price = pick(raw, 'price', 'salePrice', 'finalPrice');
   const oldPrice = pick(raw, 'oldPrice', 'originalPrice', 'regularPrice', 'listPrice', 'wasPrice');
   return {
     name: String(pick(raw, 'name', 'title', 'productName')),
-    model: String(pick(raw, 'sku', 'model', 'modelName', 'modelId')),
+    model: String(pick(raw, 'model', 'modelName', 'modelId', 'sku')),
+    sku: String(pick(raw, 'sku')),
     url: pick(raw, 'url', 'link', 'href', 'pdpUrl', 'productUrl'),
     buyUrl: pick(raw, 'buyUrl', 'addToCartUrl', 'cartUrl'),
     image: typeof image === 'object' ? image.url || image.src || '' : image,
@@ -224,7 +266,7 @@ function toProduct(raw) {
     save: pick(raw, 'save', 'discount', 'saving'),
     memberPrice: pick(raw, 'memberPrice', 'membersPrice'),
     currency: pick(raw, 'currency', 'currencyCode'),
-    installment: pick(raw, 'installment', 'finance'),
+    installment: [pick(raw, 'installment', 'finance')].find((v) => typeof v === 'string') || '',
     energyClass: String(pick(raw, 'energyClass', 'energyLabel')).trim().toUpperCase().charAt(0),
     energyUrl: pick(raw, 'energyUrl', 'productInfoSheet', 'infoSheetUrl'),
     priceValue: num(price),
@@ -236,7 +278,7 @@ function toProduct(raw) {
 function formatPrice(value, currency) {
   if (value === '' || value === null || value === undefined) return '';
   if (typeof value !== 'number' && !/^-?\d+(\.\d+)?$/.test(String(value))) return String(value);
-  const lang = document.documentElement.lang || undefined;
+  const lang = CURRENCY_LOCALE[currency] || document.documentElement.lang || undefined;
   const options = currency ? { style: 'currency', currency } : { maximumFractionDigits: 2 };
   try {
     return new Intl.NumberFormat(lang, options).format(Number(value));
@@ -314,17 +356,27 @@ function buildPrices(p) {
   if (p.oldPrice !== '') row.append(el('s', 'pl-old', formatPrice(p.oldPrice, p.currency)));
   prices.append(row);
   prices.append(el('div', 'pl-member', p.memberPrice ? `Members Only ${formatPrice(p.memberPrice, p.currency)}` : ''));
-  prices.append(el('div', 'pl-installment', p.installment || ''));
+  const installment = el('div', 'pl-installment');
+  if (/<[a-z]/i.test(p.installment || '')) installment.append(safeHtml(p.installment));
+  else installment.textContent = p.installment || '';
+  prices.append(installment);
   return prices;
 }
 
-function buildCard(p, config, eager) {
+function buildCard(product, config, eager) {
+  // eslint-disable-next-line max-len
+  // image and link can be built from the product (sku, model, name) when the API does not return them
+  const p = {
+    ...product,
+    image: product.image || fillPattern(config.imageurl, product),
+    url: product.url || fillPattern(config.linkurl, product),
+  };
   const li = el('li', 'pl-card');
   li.append(el('h3', 'pl-name', p.name));
 
   const meta = el('div', 'pl-meta');
   if (p.model) meta.append(buildModel(p));
-  meta.append(buildRating(p));
+  if (Number.isFinite(p.rating)) meta.append(buildRating(p));
   li.append(meta);
 
   const media = el('div', 'pl-media');

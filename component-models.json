@@ -1186,7 +1186,8 @@
             },
             "url"
           ]
-        }
+        },
+        "description": "GET sends no body: put the parameters in the endpoint URL"
       },
       {
         "component": "textarea",
@@ -1205,37 +1206,28 @@
         }
       },
       {
-        "component": "select",
+        "component": "text",
         "valueType": "string",
-        "name": "bodymode",
+        "name": "proxy",
+        "label": "Proxy URL (optional)",
+        "value": "",
+        "description": "Use when the API does not allow this site (CORS error / Failed to fetch). The request goes to this URL with the endpoint appended, e.g. https://my-proxy.workers.dev/?url=",
+        "condition": {
+          "===": [
+            {
+              "var": "source"
+            },
+            "url"
+          ]
+        }
+      },
+      {
+        "component": "textarea",
+        "valueType": "string",
+        "name": "body",
         "label": "Body",
-        "value": "none",
-        "options": [
-          {
-            "name": "none",
-            "value": "none"
-          },
-          {
-            "name": "form-data",
-            "value": "form-data"
-          },
-          {
-            "name": "x-www-form-urlencoded",
-            "value": "urlencoded"
-          },
-          {
-            "name": "raw",
-            "value": "raw"
-          },
-          {
-            "name": "binary",
-            "value": "binary"
-          },
-          {
-            "name": "GraphQL",
-            "value": "graphql"
-          }
-        ],
+        "value": "",
+        "description": "Request body, shown for POST, PUT, PATCH and DELETE. Paste it as it should be sent, e.g. JSON {\"query\": \"...\", \"variables\": {}} for a GraphQL POST, or key=value lines. JSON is sent as application/json unless you set a Content-Type header",
         "condition": {
           "and": [
             {
@@ -1258,267 +1250,28 @@
         }
       },
       {
-        "component": "textarea",
-        "valueType": "string",
-        "name": "body",
-        "label": "Body content",
-        "value": "",
-        "description": "form-data and x-www-form-urlencoded: one field per line, e.g. category=tv. raw: the request body as text",
-        "condition": {
-          "and": [
-            {
-              "and": [
-                {
-                  "===": [
-                    {
-                      "var": "source"
-                    },
-                    "url"
-                  ]
-                },
-                {
-                  "!==": [
-                    {
-                      "var": "method"
-                    },
-                    "GET"
-                  ]
-                }
-              ]
-            },
-            {
-              "or": [
-                {
-                  "===": [
-                    {
-                      "var": "bodymode"
-                    },
-                    "form-data"
-                  ]
-                },
-                {
-                  "===": [
-                    {
-                      "var": "bodymode"
-                    },
-                    "urlencoded"
-                  ]
-                },
-                {
-                  "===": [
-                    {
-                      "var": "bodymode"
-                    },
-                    "raw"
-                  ]
-                }
-              ]
-            }
-          ]
-        }
-      },
-      {
-        "component": "select",
-        "valueType": "string",
-        "name": "rawformat",
-        "label": "Raw format",
-        "value": "json",
-        "options": [
-          {
-            "name": "JSON",
-            "value": "json"
-          },
-          {
-            "name": "Text",
-            "value": "text"
-          },
-          {
-            "name": "XML",
-            "value": "xml"
-          },
-          {
-            "name": "HTML",
-            "value": "html"
-          },
-          {
-            "name": "JavaScript",
-            "value": "javascript"
-          }
-        ],
-        "condition": {
-          "and": [
-            {
-              "and": [
-                {
-                  "===": [
-                    {
-                      "var": "source"
-                    },
-                    "url"
-                  ]
-                },
-                {
-                  "!==": [
-                    {
-                      "var": "method"
-                    },
-                    "GET"
-                  ]
-                }
-              ]
-            },
-            {
-              "or": [
-                {
-                  "===": [
-                    {
-                      "var": "bodymode"
-                    },
-                    "raw"
-                  ]
-                }
-              ]
-            }
-          ]
-        }
-      },
-      {
-        "component": "aem-content",
-        "valueType": "string",
-        "name": "binaryfile",
-        "label": "Binary file",
-        "description": "The file sent as the request body",
-        "condition": {
-          "and": [
-            {
-              "and": [
-                {
-                  "===": [
-                    {
-                      "var": "source"
-                    },
-                    "url"
-                  ]
-                },
-                {
-                  "!==": [
-                    {
-                      "var": "method"
-                    },
-                    "GET"
-                  ]
-                }
-              ]
-            },
-            {
-              "or": [
-                {
-                  "===": [
-                    {
-                      "var": "bodymode"
-                    },
-                    "binary"
-                  ]
-                }
-              ]
-            }
-          ]
-        }
-      },
-      {
-        "component": "textarea",
-        "valueType": "string",
-        "name": "query",
-        "label": "GraphQL query",
-        "value": "",
-        "condition": {
-          "and": [
-            {
-              "and": [
-                {
-                  "===": [
-                    {
-                      "var": "source"
-                    },
-                    "url"
-                  ]
-                },
-                {
-                  "!==": [
-                    {
-                      "var": "method"
-                    },
-                    "GET"
-                  ]
-                }
-              ]
-            },
-            {
-              "or": [
-                {
-                  "===": [
-                    {
-                      "var": "bodymode"
-                    },
-                    "graphql"
-                  ]
-                }
-              ]
-            }
-          ]
-        }
-      },
-      {
-        "component": "textarea",
-        "valueType": "string",
-        "name": "variables",
-        "label": "GraphQL variables",
-        "value": "",
-        "description": "JSON, e.g. {\"limit\": 8}",
-        "condition": {
-          "and": [
-            {
-              "and": [
-                {
-                  "===": [
-                    {
-                      "var": "source"
-                    },
-                    "url"
-                  ]
-                },
-                {
-                  "!==": [
-                    {
-                      "var": "method"
-                    },
-                    "GET"
-                  ]
-                }
-              ]
-            },
-            {
-              "or": [
-                {
-                  "===": [
-                    {
-                      "var": "bodymode"
-                    },
-                    "graphql"
-                  ]
-                }
-              ]
-            }
-          ]
-        }
-      },
-      {
         "component": "text",
         "valueType": "string",
         "name": "datapath",
         "label": "Products path (optional)",
         "value": "",
         "description": "Where the product list is in the response, e.g. data.products. Leave empty to detect it"
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "imageurl",
+        "label": "Image URL pattern (optional)",
+        "value": "",
+        "description": "Used when the API has no image. Fill in the product: {sku}, {model}, {name}; add :lower for lower case, e.g. https://cdn.example.com/{model:lower}.png"
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "linkurl",
+        "label": "Product link pattern (optional)",
+        "value": "",
+        "description": "Used when the API has no product link, same placeholders, e.g. https://www.lg.com/uk/search/?search={model}"
       },
       {
         "component": "number",

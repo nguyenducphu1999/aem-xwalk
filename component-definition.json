@@ -277,7 +277,6 @@
                   "title": "Our Picks for You",
                   "source": "url",
                   "method": "GET",
-                  "bodymode": "none",
                   "limit": 8,
                   "buylabel": "Buy Now",
                   "learnlabel": "Learn More",
