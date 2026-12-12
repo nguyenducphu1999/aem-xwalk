@@ -380,6 +380,8 @@ function buildCard(product, config, eager) {
   const p = {
     ...product,
     image: withBase(product.image),
+    buyUrl: withBase(product.buyHref),
+    url: withBase(product.url),
     energyUrl: withBase(sheet),
   };
   const li = el('li', 'pl-card');
