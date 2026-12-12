@@ -79,6 +79,7 @@ function readConfig(block) {
     method: (text('method') || 'GET').toUpperCase(),
     headers: text('headers'),
     body: text('body'),
+    baseimageurl: link('baseimageurl').replace(/\/+$/, ''),
     baseurl: link('baseurl').replace(/\/+$/, ''),
     datapath: text('datapath'),
     limit: limit > 0 ? limit : DEFAULT_LIMIT,
