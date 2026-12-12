@@ -10,11 +10,14 @@ import { createOptimizedPicture } from '../../scripts/aem.js';
  *  - an array of products, or an object holding one (products, items, data, results)
  *  - tabs: { "tabs": [{ "title": "New", "products": [...] }] }, a spreadsheet JSON with
  *    several sheets (one tab per sheet), or products with a "tab" field
+ *  - the LG assets response: [{ "productListTitle": "New", "productList": [...] }]
  * Product fields (the first name found is used):
- *  name | title, sku | model, url | link, buyUrl, image | imageUrl, imageAlt,
- *  rating, reviews | reviewCount, price, oldPrice | originalPrice, save | discount,
- *  memberPrice, currency (ISO code, used when prices are numbers), installment,
- *  energyClass (A-G), energyUrl (product information sheet)
+ *  name | title | userFriendlyName, sku | model | modelName, url | link | modelUrlPath,
+ *  buyUrl, image | imageUrl | mediumImageAddr, imageAlt | imageAltText,
+ *  rating | srating2, reviews | reviewCount | pcount, price | msrp, oldPrice | originalPrice,
+ *  save | discount, memberPrice, currency (ISO code, or derived from localeCode),
+ *  installment, energyClass | energyLabelName (A-G), energyUrl | productSheetDocUrl
+ * Paths starting with "/" (image, link, info sheet) are completed with "Base URL".
  */
 
 const DEFAULT_LIMIT = 8;
@@ -22,6 +25,10 @@ const PER_VIEW = { desktop: [4, 1, 6], mobile: [1.2, 1, 3] }; // [default, min, 
 // prices are written the way the currency's country writes them, whatever the page language
 const CURRENCY_LOCALE = {
   GBP: 'en-GB', USD: 'en-US', EUR: 'en-IE', VND: 'vi-VN', AUD: 'en-AU', CAD: 'en-CA', INR: 'en-IN',
+};
+// country of the product (localeCode) -> currency, when the API sends prices without one
+const LOCALE_CURRENCY = {
+  UK: 'GBP', GB: 'GBP', US: 'USD', IE: 'EUR', DE: 'EUR', FR: 'EUR', IT: 'EUR', ES: 'EUR', AU: 'AUD', CA: 'CAD', IN: 'INR', VN: 'VND',
 };
 const ENERGY_COLORS = {
   A: '#00a651', B: '#50b848', C: '#bed630', D: '#fff200', E: '#fdb913', F: '#f37021', G: '#ed1c24',
@@ -72,9 +79,7 @@ function readConfig(block) {
     method: (text('method') || 'GET').toUpperCase(),
     headers: text('headers'),
     body: text('body'),
-    proxy: text('proxy'),
-    imageurl: link('imageurl'),
-    linkurl: link('linkurl'),
+    baseurl: link('baseurl').replace(/\/+$/, ''),
     datapath: text('datapath'),
     limit: limit > 0 ? limit : DEFAULT_LIMIT,
     perDesktop: perView('perdesktop', PER_VIEW.desktop),
@@ -130,14 +135,13 @@ async function loadData(config) {
     const body = buildBody(config, headers);
     if (body !== null) options.body = body;
   }
-  const url = config.proxy ? `${config.proxy}${encodeURIComponent(config.endpoint)}` : config.endpoint;
   let resp;
   try {
-    resp = await fetch(url, options);
+    resp = await fetch(config.endpoint, options);
   } catch (e) {
     // eslint-disable-next-line max-len
     // fetch only throws a bare "Failed to fetch" when the browser blocked the call (CORS) or there is no network
-    throw new Error('the browser could not reach the API. Open the browser console: a "CORS policy" message means the API does not allow this site, so set a Proxy URL (or ask the API owner to allow this origin)');
+    throw new Error('the browser could not reach the API. Open the browser console: a "CORS policy" message means the API does not allow this site (ask the API owner to allow this origin)');
   }
   if (!resp.ok) throw new Error(`API: HTTP ${resp.status}`);
   return resp.json();
@@ -145,7 +149,7 @@ async function loadData(config) {
 
 /* ---------- response -> tabs of products ---------- */
 
-const LIST_KEYS = ['products', 'items', 'data', 'results'];
+const LIST_KEYS = ['products', 'items', 'data', 'results', 'productList'];
 
 function findList(value) {
   if (Array.isArray(value)) return value;
@@ -160,6 +164,10 @@ const byPath = (data, path) => path.split('.').filter(Boolean)
 /** Returns [{ title, products }]; a single list gives one tab without a title */
 function toTabs(data, config) {
   const root = config.datapath ? byPath(data, config.datapath) : data;
+  // LG assets response: an array of { productListTitle, productList }, one entry per tab
+  if (Array.isArray(root) && root.some((t) => Array.isArray(t?.productList))) {
+    return root.map((t) => ({ title: t.productListTitle || t.title || '', products: t.productList || [] }));
+  }
   if (Array.isArray(root?.tabs)) {
     return root.tabs.map((t) => ({ title: t.title || t.name || '', products: findList(t) || [] }));
   }
@@ -209,17 +217,6 @@ function safeHtml(html) {
   return frag;
 }
 
-/** "https://cdn.example.com/{model:lower}.png" -> values of the product filled in */
-function fillPattern(pattern, p) {
-  if (!pattern) return '';
-  return pattern.replace(/\{(\w+)(?::(lower|upper))?\}/g, (m, key, mod) => {
-    let v = String(p[key] ?? '');
-    if (mod === 'lower') v = v.toLowerCase();
-    if (mod === 'upper') v = v.toUpperCase();
-    return encodeURIComponent(v);
-  });
-}
-
 const pick = (obj, ...keys) => {
   const key = keys.find((k) => obj[k] !== undefined && obj[k] !== null && obj[k] !== '');
   return key ? obj[key] : '';
@@ -247,28 +244,30 @@ function commerceFields(raw) {
 
 function toProduct(source) {
   const raw = { ...source, ...Object.fromEntries(Object.entries(commerceFields(source)).filter(([, v]) => v !== '')) };
-  const image = pick(raw, 'image', 'imageUrl', 'img', 'thumbnail', 'small_image', 'picture');
+  const image = pick(raw, 'image', 'imageUrl', 'img', 'thumbnail', 'small_image', 'picture', 'mediumImageAddr', 'smallImageAddr');
   const num = (v) => (v === '' ? NaN : Number(String(v).replace(/[^\d.-]/g, '')));
-  const price = pick(raw, 'price', 'salePrice', 'finalPrice');
+  const price = pick(raw, 'price', 'salePrice', 'finalPrice', 'msrp');
   const oldPrice = pick(raw, 'oldPrice', 'originalPrice', 'regularPrice', 'listPrice', 'wasPrice');
+  const energy = String(pick(raw, 'energyClass', 'energyLabelName', 'energyLabel')).trim().toUpperCase();
   return {
-    name: String(pick(raw, 'name', 'title', 'productName')),
+    name: String(pick(raw, 'name', 'title', 'productName', 'userFriendlyName')).trim(),
     model: String(pick(raw, 'model', 'modelName', 'modelId', 'sku')),
     sku: String(pick(raw, 'sku')),
-    url: pick(raw, 'url', 'link', 'href', 'pdpUrl', 'productUrl'),
+    url: pick(raw, 'url', 'link', 'href', 'pdpUrl', 'productUrl', 'modelUrlPath'),
     buyUrl: pick(raw, 'buyUrl', 'addToCartUrl', 'cartUrl'),
     image: typeof image === 'object' ? image.url || image.src || '' : image,
-    imageAlt: pick(raw, 'imageAlt', 'alt'),
-    rating: num(pick(raw, 'rating', 'averageRating', 'stars')),
-    reviews: num(pick(raw, 'reviews', 'reviewCount', 'ratingCount')),
+    imageAlt: pick(raw, 'imageAlt', 'alt', 'imageAltText'),
+    rating: num(pick(raw, 'rating', 'averageRating', 'stars', 'srating2')),
+    reviews: num(pick(raw, 'reviews', 'reviewCount', 'ratingCount', 'pcount')),
     price,
     oldPrice,
     save: pick(raw, 'save', 'discount', 'saving'),
     memberPrice: pick(raw, 'memberPrice', 'membersPrice'),
-    currency: pick(raw, 'currency', 'currencyCode'),
+    currency: pick(raw, 'currency', 'currencyCode') || LOCALE_CURRENCY[String(raw.localeCode || '').toUpperCase()] || '',
     installment: [pick(raw, 'installment', 'finance')].find((v) => typeof v === 'string') || '',
-    energyClass: String(pick(raw, 'energyClass', 'energyLabel')).trim().toUpperCase().charAt(0),
-    energyUrl: pick(raw, 'energyUrl', 'productInfoSheet', 'infoSheetUrl'),
+    // a class is one letter A-G: other values (the LG "energyLabel" is a number) are ignored
+    energyClass: /^[A-G]$/.test(energy.charAt(0)) && energy.length <= 2 ? energy.charAt(0) : '',
+    energyUrl: pick(raw, 'energyUrl', 'productInfoSheet', 'infoSheetUrl', 'productSheetDocUrl'),
     priceValue: num(price),
     oldValue: num(oldPrice),
   };
@@ -328,17 +327,27 @@ function buildEnergy(p) {
   const row = el('div', 'pl-energy');
   if (!p.energyClass && !p.energyUrl) return row;
   if (p.energyClass) {
-    const label = el('span', 'pl-energy-label', p.energyClass);
+    // coloured class arrow + the small A-G scale, like the EU energy label
+    const label = el('span', 'pl-energy-label');
     label.style.setProperty('--energy', ENERGY_COLORS[p.energyClass] || '#999');
-    label.setAttribute('aria-label', `Energy class ${p.energyClass}`);
+    label.setAttribute('role', 'img');
+    label.setAttribute('aria-label', `Energy class ${p.energyClass}, scale A to G`);
+    label.append(el('span', 'pl-energy-class', p.energyClass));
+    const scale = el('span', 'pl-energy-scale');
+    scale.setAttribute('aria-hidden', 'true');
+    ['A', '↑', 'G'].forEach((c) => scale.append(el('span', '', c)));
+    label.append(scale);
     row.append(label);
   }
-  if (p.energyUrl) {
-    const a = el('a', 'pl-energy-link', 'Product Information Sheet');
-    a.href = p.energyUrl;
-    a.target = '_blank';
-    a.rel = 'noopener noreferrer';
-    row.append(a);
+  // without a link (the API gives no address for the info sheet) the text is not clickable
+  const sheet = p.energyUrl ? el('a', 'pl-energy-link', 'Product Information Sheet') : null;
+  if (sheet) {
+    sheet.href = p.energyUrl;
+    sheet.target = '_blank';
+    sheet.rel = 'noopener noreferrer';
+    row.append(sheet);
+  } else if (p.energyClass) {
+    row.append(el('span', 'pl-energy-link', 'Product Information Sheet'));
   }
   return row;
 }
@@ -364,12 +373,14 @@ function buildPrices(p) {
 }
 
 function buildCard(product, config, eager) {
-  // eslint-disable-next-line max-len
-  // image and link can be built from the product (sku, model, name) when the API does not return them
+  const isPath = (path) => /^\/(?!\/)/.test(path);
+  const withBase = (path) => (isPath(path) && config.baseurl ? config.baseurl + path : path);
+  // an info sheet that is only a query string ("DOC_ID=...") has no address to open: no link
+  const sheet = /^[\w.]+=/.test(product.energyUrl) ? '' : product.energyUrl;
   const p = {
     ...product,
-    image: product.image || fillPattern(config.imageurl, product),
-    url: product.url || fillPattern(config.linkurl, product),
+    image: withBase(product.image),
+    energyUrl: withBase(sheet),
   };
   const li = el('li', 'pl-card');
   li.append(el('h3', 'pl-name', p.name));
@@ -436,14 +447,14 @@ function setupPaging(head, getTrack) {
   nav.append(counter, prev, next);
   head.append(nav);
 
-  // one step = the number of whole cards visible at once (e.g. 4 for 4.3 per view)
+  // like LG: one click moves one card, so with 10 cards and 4 visible there are 7 positions (1 / 7)
   const metrics = (track) => {
     const card = track.firstElementChild;
     const gap = parseFloat(getComputedStyle(track).columnGap) || 0;
-    const cardStep = (card?.offsetWidth || track.clientWidth) + gap;
-    const perStep = Math.max(1, Math.floor((track.clientWidth + gap) / cardStep + 0.01));
-    const pages = Math.max(1, Math.ceil(track.children.length / perStep));
-    return { step: cardStep * perStep, pages };
+    const step = (card?.offsetWidth || track.clientWidth) + gap;
+    const visible = Math.max(1, Math.floor((track.clientWidth + gap) / step + 0.01));
+    const pages = Math.max(1, track.children.length - visible + 1);
+    return { step, pages };
   };
   const update = () => {
     const track = getTrack();

@@ -243,19 +243,42 @@
   margin-bottom: 12px;
 }
 
-/* energy class arrow: coloured label pointing left */
+/* energy label: coloured class arrow pointing left + the small A-G scale */
 .product-list .pl-energy-label {
+  display: flex;
+  flex: none;
+  align-items: stretch;
+  height: 26px;
+}
+
+.product-list .pl-energy-class {
   display: grid;
   place-items: center;
   width: 36px;
-  height: 24px;
   padding-left: 8px;
   box-sizing: border-box;
   background: var(--energy);
-  color: #fff;
-  font-size: 13px;
-  font-weight: 700;
+  color: #1a1a1a;
+  font-size: 14px;
+  font-weight: 500;
   clip-path: polygon(30% 0, 100% 0, 100% 100%, 30% 100%, 0 50%);
+}
+
+.product-list .pl-energy-scale {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+  width: 12px;
+  margin-left: 2px;
+  border: 1px solid #2f3033;
+  border-radius: 2px;
+  box-sizing: border-box;
+  background: #fff;
+  color: #2f3033;
+  font-size: 7px;
+  font-weight: 700;
+  line-height: 1;
 }
 
 .product-list .pl-energy-link {
@@ -379,7 +402,7 @@
   .product-list {
     --pl-gap: 24px;
     --pl-per: var(--pl-per-desktop, 4);
-  --pl-gaps: var(--pl-gaps-desktop, 3);
+    --pl-gaps: var(--pl-gaps-desktop, 3);
   }
 
   .product-list .pl-head {
