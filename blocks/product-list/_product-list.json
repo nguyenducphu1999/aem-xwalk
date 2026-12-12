@@ -139,22 +139,6 @@
           }
         },
         {
-          "component": "text",
-          "valueType": "string",
-          "name": "proxy",
-          "label": "Proxy URL (optional)",
-          "value": "",
-          "description": "Use when the API does not allow this site (CORS error / Failed to fetch). The request goes to this URL with the endpoint appended, e.g. https://my-proxy.workers.dev/?url=",
-          "condition": {
-            "===": [
-              {
-                "var": "source"
-              },
-              "url"
-            ]
-          }
-        },
-        {
           "component": "textarea",
           "valueType": "string",
           "name": "body",
@@ -193,18 +177,10 @@
         {
           "component": "text",
           "valueType": "string",
-          "name": "imageurl",
-          "label": "Image URL pattern (optional)",
+          "name": "baseurl",
+          "label": "Base URL (optional)",
           "value": "",
-          "description": "Used when the API has no image. Fill in the product: {sku}, {model}, {name}; add :lower for lower case, e.g. https://cdn.example.com/{model:lower}.png"
-        },
-        {
-          "component": "text",
-          "valueType": "string",
-          "name": "linkurl",
-          "label": "Product link pattern (optional)",
-          "value": "",
-          "description": "Used when the API has no product link, same placeholders, e.g. https://www.lg.com/uk/search/?search={model}"
+          "description": "Put in front of image and product links that start with /, e.g. https://www.lg.com"
         },
         {
           "component": "number",
