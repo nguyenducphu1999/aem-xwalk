@@ -374,12 +374,14 @@ function buildPrices(p) {
 
 function buildCard(product, config, eager) {
   const isPath = (path) => /^\/(?!\/)/.test(path);
+  // eslint-disable-next-line max-len
+  const withImageBase = (path) => (isPath(path) && config.baseimageurl ? config.baseimageurl + path : path);
   const withBase = (path) => (isPath(path) && config.baseurl ? config.baseurl + path : path);
   // an info sheet that is only a query string ("DOC_ID=...") has no address to open: no link
   const sheet = /^[\w.]+=/.test(product.energyUrl) ? '' : product.energyUrl;
   const p = {
     ...product,
-    image: withBase(product.image),
+    image: withImageBase(product.image),
     buyUrl: withBase(product.buyHref),
     url: withBase(product.url),
     energyUrl: withBase(sheet),

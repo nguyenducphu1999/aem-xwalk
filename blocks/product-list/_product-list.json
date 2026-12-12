@@ -177,10 +177,18 @@
         {
           "component": "text",
           "valueType": "string",
+          "name": "baseimageurl",
+          "label": "Base Image URL (optional)",
+          "value": "",
+          "description": "Put in front of image links that start with /, e.g. https://www.lg.com/content/dam/channel/wcms"
+        },
+        {
+          "component": "text",
+          "valueType": "string",
           "name": "baseurl",
           "label": "Base URL (optional)",
           "value": "",
-          "description": "Put in front of image and product links that start with /, e.g. https://www.lg.com"
+          "description": "Put in front of product links that start with /, e.g. https://www.lg.com"
         },
         {
           "component": "number",
