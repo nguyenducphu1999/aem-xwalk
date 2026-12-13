@@ -21,7 +21,14 @@
       "tabs",
       "product-list",
       "header-menu",
-      "footer-menu"
+      "footer-menu",
+      "pdp-hero",
+      "pdp-nav",
+      "pdp-awards",
+      "pdp-feature",
+      "pdp-cards",
+      "pdp-specs",
+      "pdp-disclaimer"
     ]
   },
   {

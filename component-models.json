@@ -20,6 +20,22 @@
         "name": "keywords",
         "multi": true,
         "label": "Keywords"
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "product-data",
+        "label": "Product data (JSON)",
+        "value": "",
+        "description": "Path or URL of the static product JSON used by the pdp-* blocks, e.g. /data/oled65c66lb.json"
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "product-data-key",
+        "label": "Product data key",
+        "value": "",
+        "description": "Optional dot-path when the JSON holds several products, e.g. products.oled65c66lb"
       }
     ]
   },
@@ -1090,6 +1106,207 @@
         "name": "mobileImageAlt",
         "label": "Image (mobile) alt",
         "value": ""
+      }
+    ]
+  },
+  {
+    "id": "pdp-awards",
+    "fields": [
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "productdata",
+        "label": "Product data (JSON)",
+        "value": "",
+        "description": "Path or URL of the static JSON file, e.g. /data/oled65c66lb.json. Leave empty to use the page property 'Product data'."
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "anchor",
+        "label": "Anchor ID",
+        "value": "",
+        "description": "Optional. Id used by the navigation tabs to scroll to this block."
+      }
+    ]
+  },
+  {
+    "id": "pdp-cards",
+    "fields": [
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "section",
+        "label": "Section ID",
+        "value": "",
+        "description": "Id of the entry in \"sections\" of the JSON, e.g. support"
+      },
+      {
+        "component": "number",
+        "valueType": "number",
+        "name": "columns",
+        "label": "Columns",
+        "value": 3,
+        "description": "Number of columns from 1000px wide (1 to 4)",
+        "validation": {
+          "numberMin": 1,
+          "numberMax": 4
+        }
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "productdata",
+        "label": "Product data (JSON)",
+        "value": "",
+        "description": "Path or URL of the static JSON file, e.g. /data/oled65c66lb.json. Leave empty to use the page property 'Product data'."
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "anchor",
+        "label": "Anchor ID",
+        "value": "",
+        "description": "Optional. Id used by the navigation tabs to scroll to this block."
+      }
+    ]
+  },
+  {
+    "id": "pdp-disclaimer",
+    "fields": [
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "productdata",
+        "label": "Product data (JSON)",
+        "value": "",
+        "description": "Path or URL of the static JSON file, e.g. /data/oled65c66lb.json. Leave empty to use the page property 'Product data'."
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "anchor",
+        "label": "Anchor ID",
+        "value": "",
+        "description": "Optional. Id used by the navigation tabs to scroll to this block."
+      }
+    ]
+  },
+  {
+    "id": "pdp-feature",
+    "fields": [
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "section",
+        "label": "Section ID",
+        "value": "",
+        "description": "Id of the entry in \"sections\" of the JSON, e.g. key-features"
+      },
+      {
+        "component": "select",
+        "valueType": "string",
+        "name": "variant",
+        "label": "Layout",
+        "value": "",
+        "description": "Leave on JSON default or force a layout",
+        "options": [
+          {
+            "name": "From JSON",
+            "value": ""
+          },
+          {
+            "name": "Tabs",
+            "value": "tabs"
+          },
+          {
+            "name": "Carousel",
+            "value": "carousel"
+          },
+          {
+            "name": "Stack (alternating rows)",
+            "value": "stack"
+          }
+        ]
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "productdata",
+        "label": "Product data (JSON)",
+        "value": "",
+        "description": "Path or URL of the static JSON file, e.g. /data/oled65c66lb.json. Leave empty to use the page property 'Product data'."
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "anchor",
+        "label": "Anchor ID",
+        "value": "",
+        "description": "Optional. Id used by the navigation tabs to scroll to this block."
+      }
+    ]
+  },
+  {
+    "id": "pdp-hero",
+    "fields": [
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "productdata",
+        "label": "Product data (JSON)",
+        "value": "",
+        "description": "Path or URL of the static JSON file, e.g. /data/oled65c66lb.json. Leave empty to use the page property 'Product data'."
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "anchor",
+        "label": "Anchor ID",
+        "value": "",
+        "description": "Optional. Id used by the navigation tabs to scroll to this block."
+      }
+    ]
+  },
+  {
+    "id": "pdp-nav",
+    "fields": [
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "productdata",
+        "label": "Product data (JSON)",
+        "value": "",
+        "description": "Path or URL of the static JSON file, e.g. /data/oled65c66lb.json. Leave empty to use the page property 'Product data'."
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "anchor",
+        "label": "Anchor ID",
+        "value": "",
+        "description": "Optional. Id used by the navigation tabs to scroll to this block."
+      }
+    ]
+  },
+  {
+    "id": "pdp-specs",
+    "fields": [
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "productdata",
+        "label": "Product data (JSON)",
+        "value": "",
+        "description": "Path or URL of the static JSON file, e.g. /data/oled65c66lb.json. Leave empty to use the page property 'Product data'."
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "anchor",
+        "label": "Anchor ID",
+        "value": "",
+        "description": "Optional. Id used by the navigation tabs to scroll to this block."
       }
     ]
   },
