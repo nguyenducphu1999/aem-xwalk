@@ -171,12 +171,29 @@ function createVideo(media) {
   return h('div', { class: 'pdp-media pdp-video' }, video, button);
 }
 
+function isExternal(src) {
+  try {
+    return new URL(src, window.location.href).origin !== window.location.origin;
+  } catch (e) {
+    return false;
+  }
+}
+
 /**
  * media: { type?: 'image'|'video', src, alt?, poster? }
+ * Images from another site (absolute URL, e.g. lg.com) are used as they are:
+ * createOptimizedPicture only keeps the path and would drop the domain.
  */
 export function renderMedia(media, { eager = false, sizes = [{ width: '1200' }] } = {}) {
   if (!media || !media.src) return h('div', { class: 'pdp-media pdp-media-empty' });
   if (media.type === 'video' || /\.(mp4|webm)(\?|$)/i.test(media.src)) return createVideo(media);
+  if (isExternal(media.src)) {
+    return h('picture', { class: 'pdp-media' }, h('img', {
+      src: media.src,
+      alt: media.alt || '',
+      loading: eager ? 'eager' : 'lazy',
+    }));
+  }
   const picture = createOptimizedPicture(media.src, media.alt || '', eager, sizes);
   picture.classList.add('pdp-media');
   return picture;
