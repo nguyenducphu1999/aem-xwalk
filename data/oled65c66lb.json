@@ -1,0 +1,207 @@
+{
+  "product": {
+    "modelName": "OLED65C66LB",
+    "title": "65 inch LG OLED evo AI C6 4K Smart TV 2026",
+    "energy": {
+      "label": "Energy Grade",
+      "grade": "F",
+      "links": [
+        { "label": "UK", "href": "#" },
+        { "label": "EU", "href": "#" },
+        { "label": "Product Information Sheet", "href": "#" }
+      ]
+    },
+    "sizes": [
+      { "label": "83\"", "href": "#" },
+      { "label": "77\"", "href": "#" },
+      { "label": "65\"", "href": "#", "current": true },
+      { "label": "55\"", "href": "#" },
+      { "label": "48\"", "href": "#" },
+      { "label": "42\"", "href": "#" }
+    ],
+    "gallery": [
+      { "src": "/media/oled65c66lb/gallery-1.jpg", "alt": "OLED65C66LB front view" },
+      { "src": "/media/oled65c66lb/gallery-2.jpg", "alt": "OLED65C66LB side profile" },
+      { "src": "/media/oled65c66lb/gallery-3.jpg", "alt": "OLED65C66LB wall mounted" },
+      { "type": "video", "src": "/media/oled65c66lb/gallery-4.mp4", "poster": "/media/oled65c66lb/gallery-4.jpg", "alt": "OLED65C66LB overview video" }
+    ],
+    "keyFeatures": [
+      "Brighter visuals, vivid detail with Brightness Booster powered by alpha 11 AI Processor Gen3",
+      "Perfect Black and Perfect Colour for deeper contrast and accurate colour in any light",
+      "Up to 165Hz in 4K with G-SYNC compatibility and FreeSync Premium",
+      "Award-winning webOS with AI features, secured by LG Shield"
+    ],
+    "ctas": [
+      { "label": "Buy Now", "href": "#", "variant": "primary" },
+      { "label": "Get Stock Alert", "href": "#", "variant": "secondary" },
+      { "label": "Enquire To Buy", "href": "#", "variant": "secondary" }
+    ],
+    "deal": "Pay with PayPal and save £50 on your order. The discount is automatically applied at checkout.",
+
+    "nav": [
+      { "label": "Key Features", "target": "key-features" },
+      { "label": "More Features", "target": "more-features" },
+      { "label": "Specs", "target": "specs" },
+      { "label": "Reviews", "target": "reviews" },
+      { "label": "Support", "target": "support" }
+    ],
+
+    "awards": [
+      { "publisher": "Tom's Guide", "title": "Editor's Choice", "quote": "One of the best OLED TVs of the year.", "badge": "/media/awards/toms-guide.png" },
+      { "publisher": "T3", "title": "Platinum Award", "quote": "The benchmark of LG's OLED range.", "badge": "/media/awards/t3.png" },
+      { "publisher": "TechRadar", "title": "Editor's Choice", "quote": "A notable upgrade over its predecessor.", "badge": "/media/awards/techradar.png" },
+      { "publisher": "AVForums", "title": "Best Smart TV System 2025/26", "quote": "8 years as the best smart TV system.", "badge": "/media/awards/avforums.png" },
+      { "publisher": "What Hi-Fi?", "title": "Review", "quote": "A clear step forward in picture performance.", "badge": "/media/awards/whathifi.png" }
+    ],
+    "awardsNote": "*The CES Innovation Awards are based upon descriptive materials submitted to the judges.",
+
+    "sections": [
+      {
+        "id": "key-features",
+        "type": "tabs",
+        "title": "Why LG OLED evo C6?",
+        "description": "Brighter, more precise and smarter than before.",
+        "items": [
+          {
+            "id": "brightness-booster",
+            "tab": "Brightness Booster",
+            "title": "Brighter visuals with Brightness Booster",
+            "description": "alpha 11 AI Processor Gen3's Light Boosting Algorithm delivers brighter highlights and improved detail.",
+            "footnote": "2",
+            "media": { "type": "video", "src": "/media/oled65c66lb/brightness.mp4", "poster": "/media/oled65c66lb/brightness.jpg", "alt": "Brightness Booster" }
+          },
+          {
+            "id": "perfect-black",
+            "tab": "Perfect Black & Perfect Colour",
+            "title": "Perfect Black and Perfect Colour in any light",
+            "description": "UL-verified black levels and colour consistency for deeper contrast and vivid, accurate colour.",
+            "footnote": "3",
+            "media": { "src": "/media/oled65c66lb/perfect-black.jpg", "alt": "Perfect Black" }
+          },
+          {
+            "id": "gaming",
+            "tab": "Gameplay 4K 165Hz",
+            "title": "Ultra-smooth and tear-free gameplay",
+            "description": "Up to 165Hz with G-Sync Compatible and AMD FreeSync Premium, VRR and ultra-low input lag.",
+            "footnote": "16",
+            "media": { "src": "/media/oled65c66lb/gaming.jpg", "alt": "Gaming" }
+          },
+          {
+            "id": "ai-hub",
+            "tab": "AI Hub",
+            "title": "AI Hub for personalisation",
+            "description": "AI Search, AI Concierge, AI Voice ID with My Page, AI Chatbot and AI Picture / Sound Wizard.",
+            "footnote": "9",
+            "media": { "src": "/media/oled65c66lb/ai-hub.jpg", "alt": "AI Hub" }
+          },
+          {
+            "id": "shield",
+            "tab": "LG Shield",
+            "title": "webOS secured by LG Shield",
+            "description": "Multi-layered protection built on 7 core security technologies.",
+            "footnote": "42",
+            "media": { "src": "/media/oled65c66lb/shield.jpg", "alt": "LG Shield" }
+          }
+        ]
+      },
+      {
+        "id": "ai-experience",
+        "type": "carousel",
+        "title": "Why LG AI TV?",
+        "description": "Optimises picture and sound while making every day smarter.",
+        "items": [
+          { "title": "AI Picture Pro", "description": "Upscales every frame to 4K with pixel precision.", "footnote": "6", "media": { "src": "/media/oled65c66lb/ai-picture.jpg", "alt": "AI Picture Pro" } },
+          { "title": "AI Object Remastering Ultra", "description": "Hear voices clearly in every scene.", "footnote": "7", "media": { "src": "/media/oled65c66lb/ai-sound.jpg", "alt": "AI Sound" } },
+          { "title": "Virtual 11.1.2 Ch", "description": "Immersive, room-filling sound.", "footnote": "8", "media": { "src": "/media/oled65c66lb/virtual-sound.jpg", "alt": "Virtual surround" } },
+          { "title": "AI HDR Remastering", "description": "Elevates SDR picture quality to HDR levels.", "media": { "src": "/media/oled65c66lb/ai-hdr.jpg", "alt": "AI HDR" } }
+        ]
+      },
+      {
+        "id": "more-features",
+        "type": "stack",
+        "title": "More features",
+        "items": [
+          { "eyebrow": "Design", "title": "Ultra-slim design that fits your modern lifestyle", "description": "Narrow bezels and an ultra-slim profile create a seamless look.", "footnote": "22", "media": { "src": "/media/oled65c66lb/design.jpg", "alt": "Ultra-slim design" } },
+          { "eyebrow": "LG Gallery+", "title": "Style your space with 5000+ curated artworks", "description": "Content from partners such as The National Gallery, MMCA and Magnum.", "footnote": "23", "media": { "src": "/media/oled65c66lb/gallery-plus.jpg", "alt": "LG Gallery+" } },
+          { "eyebrow": "Cinema", "title": "Dolby Vision & FILMMAKER MODE", "description": "Cinema as the director intended, with Ambient Light Compensation.", "footnote": "32", "media": { "src": "/media/oled65c66lb/cinema.jpg", "alt": "Cinema" } }
+        ]
+      },
+      {
+        "id": "shield-cards",
+        "type": "cards",
+        "title": "LG Shield's 7 core technologies",
+        "columns": 4,
+        "items": [
+          { "title": "Secure Data Storage and Management", "description": "Secure storage through enhanced key technology." },
+          { "title": "Secure Cryptographic Algorithm", "description": "Client certificate management for secure data transmission." },
+          { "title": "Ensuring Software Integrity", "description": "Credential technology for secure user authentication." },
+          { "title": "User Authentication and Access Control", "description": "System protection and application security." }
+        ]
+      },
+      {
+        "id": "support",
+        "type": "cards",
+        "title": "Need more help with your product?",
+        "columns": 4,
+        "items": [
+          { "title": "Manual & Software", "description": "Download product manuals and the latest software.", "href": "#", "linkLabel": "Learn More" },
+          { "title": "Troubleshoot", "description": "Helpful videos and information about your product.", "href": "#" },
+          { "title": "Warranty", "description": "Check LG warranty information.", "href": "#" },
+          { "title": "Part & Accessory", "description": "Discover accessories for LG products.", "href": "#" }
+        ]
+      }
+    ],
+
+    "specs": {
+      "title": "Key Spec",
+      "highlights": [
+        { "label": "Display Type", "value": "4K OLED" },
+        { "label": "Refresh Rate", "value": "120Hz Native (VRR 165Hz)" },
+        { "label": "Picture Processor", "value": "Alpha 11 AI Processor 4K Gen3 with Dual AI Engine" },
+        { "label": "HDR", "value": "Dolby Vision / HDR10 / HLG" },
+        { "label": "Audio Output", "value": "40W, 2.2 channel" },
+        { "label": "Dimensions without stand (WxHxD)", "value": "1441 x 826 x 45.1 mm" }
+      ],
+      "groups": [
+        {
+          "title": "Smart TV",
+          "items": [
+            { "label": "Operating System", "value": "webOS 26" },
+            { "label": "LG Shield", "value": "Yes" },
+            { "label": "Works with Apple AirPlay", "value": "Yes" }
+          ]
+        },
+        {
+          "title": "Gaming",
+          "items": [
+            { "label": "G-Sync Compatible", "value": "Yes" },
+            { "label": "FreeSync Compatible", "value": "Yes" },
+            { "label": "Response Time", "value": "Less than 0.1ms" }
+          ]
+        },
+        {
+          "title": "Connectivity",
+          "items": [
+            { "label": "HDMI Input", "value": "4 (4K 120Hz, eARC, VRR, ALLM)" },
+            { "label": "USB Input", "value": "2 (v2.0)" },
+            { "label": "Wi-Fi", "value": "Wi-Fi 6E" },
+            { "label": "Bluetooth", "value": "v5.3" }
+          ]
+        }
+      ],
+      "documents": [
+        { "label": "UK Energy label 2019", "href": "#" },
+        { "label": "Product information sheet", "href": "#" }
+      ]
+    },
+
+    "disclaimer": {
+      "title": "Disclaimer",
+      "notes": [
+        "The images in this product detail page are for illustrative purposes only.",
+        "Specifications and features vary by region, model and size.",
+        "Service availability varies by region and country."
+      ]
+    }
+  }
+}

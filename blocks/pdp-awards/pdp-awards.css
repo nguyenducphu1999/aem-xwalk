@@ -1,0 +1,53 @@
+.pdp-awards {
+  padding: 40px 0;
+  background: var(--pdp-bg-alt);
+  color: var(--pdp-text);
+}
+
+.pdp-awards .pdp-awards-inner {
+  max-width: var(--pdp-max-width);
+  margin: 0 auto;
+  padding: 0 16px;
+}
+
+.pdp-awards .pdp-award {
+  margin: 0;
+  padding: 8px 24px 8px 0;
+  display: grid;
+  gap: 12px;
+  align-content: start;
+}
+.pdp-awards .pdp-award .pdp-media { max-width: 120px; }
+
+.pdp-awards .pdp-award figcaption {
+  display: grid;
+  gap: 6px;
+}
+.pdp-awards .pdp-award-publisher { font-size: 1.1rem; }
+
+.pdp-awards .pdp-award-title {
+  color: var(--pdp-accent);
+  font-weight: 600;
+}
+
+.pdp-awards .pdp-award blockquote {
+  margin: 0;
+  color: var(--pdp-muted);
+  font-style: italic;
+  line-height: 1.5;
+}
+
+.pdp-awards .pdp-awards-note {
+  max-width: 900px;
+  margin: 24px auto 0;
+  color: var(--pdp-muted);
+  font-size: 0.75rem;
+}
+
+@media (width >= 700px) {
+  .pdp-awards .pdp-carousel-slide { flex-basis: 50%; }
+}
+
+@media (width >= 1000px) {
+  .pdp-awards .pdp-carousel-slide { flex-basis: 33.333%; }
+}

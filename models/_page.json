@@ -21,6 +21,22 @@
           "name": "keywords",
           "multi": true,
           "label": "Keywords"
+        },
+        {
+          "component": "text",
+          "valueType": "string",
+          "name": "product-data",
+          "label": "Product data (JSON)",
+          "value": "",
+          "description": "Path or URL of the static product JSON used by the pdp-* blocks, e.g. /data/oled65c66lb.json"
+        },
+        {
+          "component": "text",
+          "valueType": "string",
+          "name": "product-data-key",
+          "label": "Product data key",
+          "value": "",
+          "description": "Optional dot-path when the JSON holds several products, e.g. products.oled65c66lb"
         }
       ]
     }
