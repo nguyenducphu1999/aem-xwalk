@@ -27,6 +27,22 @@
   color: var(--brand-color, #a50034);
 }
 
+/* cells of fields the item type does not use, and a "false" flag */
+.footer-menu > div > div.is-unused {
+  display: none;
+}
+
+/* a ticked "Open in new tab" is shown as a short label instead of "true" */
+.footer-menu > div > div.is-flag {
+  font-size: 0;
+}
+
+.footer-menu > div > div.is-flag::after {
+  color: var(--text-color, #666);
+  font-size: var(--body-font-size-s);
+  content: 'Opens in new tab';
+}
+
 .footer-menu img {
   width: auto;
   height: 32px;

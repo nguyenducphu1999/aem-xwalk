@@ -20,7 +20,7 @@ const ICONS = {
 // fields shown for each item type, mirroring the "condition" rules in
 // blocks/header-menu/_header-menu.json.
 // Universal Editor only hides a field, it keeps its old value, so hidden fields are ignored here.
-const FIELDS = {
+export const FIELDS = {
   brand: ['url', 'image'],
   announcement: ['label', 'url', 'badge', 'description', 'image', 'newTab'],
   utility: ['label', 'url', 'newTab'],
@@ -32,6 +32,8 @@ const FIELDS = {
   link: ['label', 'badge', 'linkUrl', 'newTab'],
   promo: ['label', 'url', 'description', 'image', 'newTab'],
 };
+// field held by each cell of a row, in the order of the model (_header-menu.json)
+export const COLUMNS = ['type', 'label', 'url', 'badge', 'description', 'image', 'linkUrl', 'newTab'];
 const TYPES = Object.keys(FIELDS);
 
 const el = (tag, className, html) => {
