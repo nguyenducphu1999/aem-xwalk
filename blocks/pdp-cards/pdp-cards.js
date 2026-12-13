@@ -1,5 +1,5 @@
 import {
-  loadProduct, h, renderMedia, setAnchor,
+  loadProduct, findSection, h, renderMedia, setAnchor,
 } from '../../scripts/pdp-utils.js';
 
 function renderCard(item) {
@@ -20,14 +20,14 @@ function renderCard(item) {
 
 export default async function decorate(block) {
   const { config, product } = await loadProduct(block);
-  const section = product?.[config.section];
+  const section = findSection(product, config.section);
   if (!section) {
     // eslint-disable-next-line no-console
     console.warn(`[pdp-cards] section "${config.section}" not found in product data`);
     block.replaceChildren();
     return;
   }
-  setAnchor(block, config.anchor || section.anchor);
+  setAnchor(block, config.anchor || section.anchor || section.id);
 
   const columns = Number(config.columns || section.columns) || 3;
   const grid = h('div', { class: 'pdp-cards-grid', style: `--pdp-cols: ${columns}` }, (section.items || []).map(renderCard));
