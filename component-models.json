@@ -1136,27 +1136,6 @@
     ]
   },
   {
-    "id": "pdp-awards",
-    "fields": [
-      {
-        "component": "text",
-        "valueType": "string",
-        "name": "productdata",
-        "label": "Product data (JSON)",
-        "value": "",
-        "description": "Path or URL of the static JSON file, e.g. /data/oled65c66lb.json. Leave empty to use the page property 'Product data'."
-      },
-      {
-        "component": "text",
-        "valueType": "string",
-        "name": "anchor",
-        "label": "Anchor ID",
-        "value": "",
-        "description": "Optional. Id used by the navigation tabs to scroll to this block."
-      }
-    ]
-  },
-  {
     "id": "pdp-cards",
     "fields": [
       {
@@ -1179,27 +1158,6 @@
           "numberMax": 4
         }
       },
-      {
-        "component": "text",
-        "valueType": "string",
-        "name": "productdata",
-        "label": "Product data (JSON)",
-        "value": "",
-        "description": "Path or URL of the static JSON file, e.g. /data/oled65c66lb.json. Leave empty to use the page property 'Product data'."
-      },
-      {
-        "component": "text",
-        "valueType": "string",
-        "name": "anchor",
-        "label": "Anchor ID",
-        "value": "",
-        "description": "Optional. Id used by the navigation tabs to scroll to this block."
-      }
-    ]
-  },
-  {
-    "id": "pdp-disclaimer",
-    "fields": [
       {
         "component": "text",
         "valueType": "string",
