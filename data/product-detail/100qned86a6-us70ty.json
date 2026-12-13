@@ -131,6 +131,10 @@
       {
         "label": "Support",
         "target": "support"
+      },
+      {
+        "label": "Contact us",
+        "target": "contact-us"
       }
     ],
     "sections": [
@@ -204,116 +208,81 @@
               "alt": "MiniLED with Precision Dimming Technology"
             }
           }
-        ]
-      },
-      {
-        "id": "soundbar",
-        "type": "stack",
-        "title": "US70TY Soundbar",
-        "items": [
+        ],
+        "awards": [
           {
-            "title": "LG Soundbar US70TY",
-            "description": "Dolby Atmos with a Center Up-firing Speaker and 3.1.1ch surround sound.",
-            "media": {
-              "type": "video",
-              "src": "https://www.lg.com/content/dam/channel/wcms/uk/images/us70ty/features/av-soundbar-us70ty-01-kv-desktop.mp4",
-              "alt": "US70TY Soundbar"
-            }
+            "publisher": "Tom's Guide",
+            "title": "Editor's Choice",
+            "quote": "One of the best OLED TVs of the year.",
+            "badge": "https://www.lg.com/content/dam/channel/wcms/1-channel/uk/ms/lgcom/2026/tv-audio-video/tv/oled-evo/c6/gp1/feature/desktop/lg-oled-evo-c6-2026-feature-01-5-toms-guide-d.jpg"
           },
           {
-            "title": "Enchanting soundscapes surround you",
-            "description": "Full, room-filling sound from the US70TY.",
-            "media": {
-              "src": "https://www.lg.com/content/dam/channel/wcms/uk/images/us70ty/features/av-soundbar-s70ty-02-summary-mv.jpg",
-              "alt": "Enchanting soundscapes surround you"
-            }
+            "publisher": "T3",
+            "title": "Platinum Award",
+            "quote": "The benchmark of LG's OLED range.",
+            "badge": "https://www.lg.com/content/dam/channel/wcms/1-channel/uk/ms/lgcom/2026/tv-audio-video/tv/oled-evo/c6/gp1/feature/desktop/lg-oled-evo-c6-2026-feature-01-6-t3-platinum-award-d.jpg"
           },
           {
-            "title": "Blends beautifully with LG QNED",
-            "description": "A matching design that pairs with the QNED TV.",
-            "media": {
-              "src": "https://www.lg.com/content/dam/channel/wcms/uk/images/us70ty/features/av-soundbar-s70ty-03-lg-qned-matching-design-mv.jpg",
-              "alt": "Blends beautifully with LG QNED"
-            }
+            "publisher": "TechRadar",
+            "title": "Editor's Choice",
+            "quote": "A notable upgrade over its predecessor.",
+            "badge": "https://www.lg.com/content/dam/channel/wcms/1-channel/uk/ms/lgcom/2026/tv-audio-video/tv/oled-evo/c6/gp1/feature/desktop/lg-oled-evo-c6-2026-feature-01-7-techradar-editors-choice-d.jpg"
+          },
+          {
+            "publisher": "AVForums",
+            "title": "Best Smart TV System 2025/26",
+            "quote": "8 years as the best smart TV system.",
+            "badge": "https://www.lg.com/content/dam/channel/wcms/1-channel/uk/ms/lgcom/2026/tv-audio-video/tv/oled-evo/c6/gp1/feature/desktop/lg-oled-evo-c6-2026-feature-01-3-avforum-editors-choice-d.jpg"
+          },
+          {
+            "publisher": "What Hi-Fi?",
+            "title": "Review",
+            "quote": "A clear step forward in picture performance.",
+            "badge": "https://www.lg.com/content/dam/channel/wcms/1-channel/uk/ms/lgcom/2026/tv-audio-video/tv/oled-evo/c6/gp1/feature/desktop/lg-oled-evo-c6-2026-feature-01-4-what-hi-fi-d.jpg"
           }
-        ]
-      },
-      {
-        "id": "support",
-        "type": "cards",
-        "title": "Need more help with your product?",
-        "columns": 4,
-        "items": [
-          {
-            "title": "Manual & Software",
-            "description": "Download manuals and the latest software.",
-            "href": "https://www.lg.com/uk/support/product-support/cs-100QNED86A6.US70TY#manual-tab",
-            "linkLabel": "Learn More"
-          },
-          {
-            "title": "Troubleshoot",
-            "description": "Videos and info on fixing product issues.",
-            "href": "https://www.lg.com/uk/support/product-support/cs-100QNED86A6.US70TY#troubleshoot-tab"
-          },
-          {
-            "title": "Warranty Check",
-            "description": "Look up warranty information.",
-            "href": "https://www.lg.com/uk/support/product-support/cs-100QNED86A6.US70TY#warranty-tab"
-          },
-          {
-            "title": "Part & Accessory",
-            "description": "Find accessories for LG products.",
-            "href": "https://www.4lg.co.uk/"
-          },
-          {
-            "title": "Product Registration",
-            "description": "Register to get faster support.",
-            "href": "https://www.lg.com/uk/support/product-support/product-registration/"
-          },
-          {
-            "title": "Product Support",
-            "description": "Manuals, troubleshooting and warranty in one place.",
-            "href": "https://www.lg.com/uk/support/product-support/manuals-software/"
-          },
-          {
-            "title": "Order Support",
-            "description": "Track an order and check order FAQs.",
-            "href": "https://www.lg.com/uk/support/order-support/track-my-order/"
-          },
-          {
-            "title": "Repair Request",
-            "description": "Request a repair online.",
-            "href": "https://www.lg.com/uk/support/product-support/repair-request/"
-          }
-        ]
-      },
-      {
-        "id": "contact",
-        "type": "cards",
-        "title": "Contact us",
-        "columns": 4,
-        "items": [
-          {
-            "title": "Chat with Us",
-            "description": "Real-time chat with an LG support representative."
-          },
-          {
-            "title": "WhatsApp",
-            "description": "Text LG experts on WhatsApp.",
-            "href": "https://api.whatsapp.com/send/?phone=447970150557"
-          },
-          {
-            "title": "Email Us",
-            "description": "For simpler questions.",
-            "href": "https://www.lg.com/uk/support/contact-us/email-us/"
-          },
-          {
-            "title": "Call Us",
-            "description": "Phone support.",
-            "href": "https://www.lg.com/uk/support/contact-us/"
-          }
+        ],
+        "awardsNote": "*The CES Innovation Awards are based upon descriptive materials submitted to the judges.",
+        "gallery": {
+          "title": "US70TY Soundbar",
+          "items": [
+            {
+              "title": "LG Soundbar US70TY",
+              "description": "Dolby Atmos with a Center Up-firing Speaker and 3.1.1ch surround sound.",
+              "media": {
+                "type": "video",
+                "src": "https://www.lg.com/content/dam/channel/wcms/uk/images/us70ty/features/av-soundbar-us70ty-01-kv-desktop.mp4",
+                "alt": "US70TY Soundbar"
+              }
+            },
+            {
+              "title": "Enchanting soundscapes surround you",
+              "description": "Full, room-filling sound from the US70TY.",
+              "media": {
+                "src": "https://www.lg.com/content/dam/channel/wcms/uk/images/us70ty/features/av-soundbar-s70ty-02-summary-mv.jpg",
+                "alt": "Enchanting soundscapes surround you"
+              }
+            },
+            {
+              "title": "Blends beautifully with LG QNED",
+              "description": "A matching design that pairs with the QNED TV.",
+              "media": {
+                "src": "https://www.lg.com/content/dam/channel/wcms/uk/images/us70ty/features/av-soundbar-s70ty-03-lg-qned-matching-design-mv.jpg",
+                "alt": "Blends beautifully with LG QNED"
+              }
+            }
+          ]
+        },
+      "disclaimer": {
+        "title": "Disclaimer",
+        "notes": [
+          "LG Electronics U.K. Ltd is a credit broker, not a lender. Finance is offered through Klarna Financial Services Limited and PayPal UK Limited, is only available to permanent UK residents aged 18+, and is subject to status and T&Cs.",
+          "Images are simulated or for illustrative purposes only; the gallery images are more accurate.",
+          "Service and feature availability varies by region, model and third-party service. The AI Magic Remote may need to be purchased separately.",
+          "Prices, promotions and availability may change without notice and vary by store.",
+          "Manufacturer: LG Electronics Inc, Twin Towers 128 Yeoui-daero, Yeongdeungpo-gu, Seoul, 07336, Korea. Authorised representative: LG Electronics U.K. Ltd, Velocity 2, Brooklands Drive, Weybridge, KT13 0SL."
         ]
       }
+    }
     ],
     "specs": {
       "title": "Key Spec",
@@ -829,14 +798,74 @@
         }
       ]
     },
-    "disclaimer": {
-      "title": "Disclaimer",
-      "notes": [
-        "LG Electronics U.K. Ltd is a credit broker, not a lender. Finance is offered through Klarna Financial Services Limited and PayPal UK Limited, is only available to permanent UK residents aged 18+, and is subject to status and T&Cs.",
-        "Images are simulated or for illustrative purposes only; the gallery images are more accurate.",
-        "Service and feature availability varies by region, model and third-party service. The AI Magic Remote may need to be purchased separately.",
-        "Prices, promotions and availability may change without notice and vary by store.",
-        "Manufacturer: LG Electronics Inc, Twin Towers 128 Yeoui-daero, Yeongdeungpo-gu, Seoul, 07336, Korea. Authorised representative: LG Electronics U.K. Ltd, Velocity 2, Brooklands Drive, Weybridge, KT13 0SL."
+    "support": {
+      "title": "Need more help with your product?",
+      "items": [
+        {
+          "title": "Manual & Software",
+          "description": "Download manuals and the latest software.",
+          "href": "https://www.lg.com/uk/support/product-support/cs-100QNED86A6.US70TY#manual-tab",
+          "linkLabel": "Learn More"
+        },
+        {
+          "title": "Troubleshoot",
+          "description": "Videos and info on fixing product issues.",
+          "href": "https://www.lg.com/uk/support/product-support/cs-100QNED86A6.US70TY#troubleshoot-tab"
+        },
+        {
+          "title": "Warranty Check",
+          "description": "Look up warranty information.",
+          "href": "https://www.lg.com/uk/support/product-support/cs-100QNED86A6.US70TY#warranty-tab"
+        },
+        {
+          "title": "Part & Accessory",
+          "description": "Find accessories for LG products.",
+          "href": "https://www.4lg.co.uk/"
+        },
+        {
+          "title": "Product Registration",
+          "description": "Register to get faster support.",
+          "href": "https://www.lg.com/uk/support/product-support/product-registration/"
+        },
+        {
+          "title": "Product Support",
+          "description": "Manuals, troubleshooting and warranty in one place.",
+          "href": "https://www.lg.com/uk/support/product-support/manuals-software/"
+        },
+        {
+          "title": "Order Support",
+          "description": "Track an order and check order FAQs.",
+          "href": "https://www.lg.com/uk/support/order-support/track-my-order/"
+        },
+        {
+          "title": "Repair Request",
+          "description": "Request a repair online.",
+          "href": "https://www.lg.com/uk/support/product-support/repair-request/"
+        }
+      ]
+    },
+    "contact": {
+      "title": "Contact us",
+      "items": [
+        {
+          "title": "Chat with Us",
+          "description": "Real-time chat with an LG support representative."
+        },
+        {
+          "title": "WhatsApp",
+          "description": "Text LG experts on WhatsApp.",
+          "href": "https://api.whatsapp.com/send/?phone=447970150557"
+        },
+        {
+          "title": "Email Us",
+          "description": "For simpler questions.",
+          "href": "https://www.lg.com/uk/support/contact-us/email-us/"
+        },
+        {
+          "title": "Call Us",
+          "description": "Phone support.",
+          "href": "https://www.lg.com/uk/support/contact-us/"
+        }
       ]
     }
   }
