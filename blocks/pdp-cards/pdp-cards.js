@@ -1,5 +1,5 @@
 import {
-  loadProduct, findSection, h, renderMedia, setAnchor,
+  loadProduct, h, renderMedia, setAnchor,
 } from '../../scripts/pdp-utils.js';
 
 function renderCard(item) {
@@ -20,7 +20,7 @@ function renderCard(item) {
 
 export default async function decorate(block) {
   const { config, product } = await loadProduct(block);
-  const section = findSection(product, config.section);
+  const section = product?.[config.section];
   if (!section) {
     // eslint-disable-next-line no-console
     console.warn(`[pdp-cards] section "${config.section}" not found in product data`);
