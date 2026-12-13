@@ -4,15 +4,17 @@ import { loadFragment } from '../fragment/fragment.js';
 // fields shown for each item type, mirroring the "condition" rules in
 // blocks/footer-menu/_footer-menu.json.
 // Universal Editor only hides a field, it keeps its old value, so hidden fields are ignored here.
-const FIELDS = {
+export const FIELDS = {
   disclaimer: ['label', 'description'],
   column: ['label'],
   heading: ['label'],
   link: ['label', 'linkUrl', 'newTab'],
   social: ['url', 'image'],
   legal: ['label', 'url', 'newTab'],
-  copyright: ['label', 'url', 'image', 'newTab'],
+  copyright: ['label', 'url', 'image', 'newTab', 'position'],
 };
+// field held by each cell of a row, in the order of the model (_footer-menu.json)
+export const COLUMNS = ['type', 'label', 'url', 'description', 'image', 'linkUrl', 'newTab', 'position'];
 const TYPES = Object.keys(FIELDS);
 // content authored with the old types keeps working
 const TYPE_ALIASES = {
@@ -113,11 +115,65 @@ function cellLines(cell) {
   return tmp.textContent.split(/\n+/).map((l) => l.trim()).filter(Boolean);
 }
 
+const RICH_TAGS = new Set(['P', 'BR', 'A', 'STRONG', 'B', 'EM', 'I', 'U', 'S', 'SUB', 'SUP', 'UL', 'OL', 'LI']);
+const SKIPPED_TAGS = new Set(['SCRIPT', 'STYLE', 'IFRAME', 'OBJECT', 'EMBED']);
+const SAFE_HREF = /^(https?:|mailto:|tel:|\/|#)/i;
+
+/** Copies the allowed tags of a rich text cell; other tags are removed but their text is kept */
+function copyRich(from, to) {
+  from.childNodes.forEach((child) => {
+    if (child.nodeType === Node.TEXT_NODE) {
+      to.append(child.textContent);
+      return;
+    }
+    if (child.nodeType !== Node.ELEMENT_NODE || SKIPPED_TAGS.has(child.tagName)) return;
+    if (!RICH_TAGS.has(child.tagName)) {
+      copyRich(child, to);
+      return;
+    }
+    const copy = document.createElement(child.tagName);
+    if (child.tagName === 'A') {
+      const href = child.getAttribute('href') || '';
+      if (SAFE_HREF.test(href)) copy.setAttribute('href', href);
+      copy.className = 'footer-inline-link';
+      if (child.target === '_blank') {
+        copy.target = '_blank';
+        copy.rel = 'noopener noreferrer';
+      }
+    }
+    copyRich(child, copy);
+    to.append(copy);
+  });
+}
+
+/** Plain URLs and e-mail addresses typed in the text (outside a link) become links */
+function autoLink(root) {
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  const nodes = [];
+  while (walker.nextNode()) {
+    if (!walker.currentNode.parentElement?.closest('a')) nodes.push(walker.currentNode);
+  }
+  nodes.forEach((node) => node.replaceWith(linkify(node.textContent)));
+}
+
+/**
+ * The description is rich text: paragraphs, bold and links are kept.
+ * Content entered when it was a plain text area (one paragraph per line) keeps working.
+ */
+function richContent(cell) {
+  const root = el('div');
+  if (!cell) return root;
+  if (cell.querySelector('p, ul, ol')) copyRich(cell, root);
+  else cellLines(cell).forEach((line) => root.append(el('p', '', line)));
+  autoLink(root);
+  return root;
+}
+
 const rawLink = (cell) => cell?.querySelector('a')?.getAttribute('href') || cell?.textContent.trim() || '';
 
 /**
  * Each row of the footer-menu block is one item:
- * [type, label, url, description, image(+alt), linkUrl, newTab]
+ * [type, label, url, description, image(+alt), linkUrl, newTab, position]
  * Type "link" keeps its URL in linkUrl (required); the other types use url.
  */
 export function parseRow(row) {
@@ -139,8 +195,10 @@ export function parseRow(row) {
     href: toHref(href),
     description: lines.join(' '),
     lines,
+    descriptionCell: has('description') ? cells[3] || null : null,
     picture: has('image') ? cells[4]?.querySelector('picture, img') || null : null,
     newTab: has('newTab') && /true/i.test(text(6)),
+    position: has('position') && /right/i.test(text(7)) ? 'right' : 'left',
   };
 }
 
@@ -280,19 +338,20 @@ function buildLanguage() {
   }
 }
 
-/** One row per disclaimer item: optional bold label, then its description lines */
+/** One row per disclaimer item: optional title, then the rich text under it */
 function buildDisclaimers(list) {
   const wrap = el('div', 'footer-disclaimer');
   list.forEach((item) => {
     const row = el('div', 'footer-disclaimer-row');
-    if (item.label && item.lines.length) row.append(el('strong', 'footer-disclaimer-label', item.label));
     const body = el('div', 'footer-disclaimer-text');
-    const lines = item.lines.length ? item.lines : [item.label];
-    lines.filter(Boolean).forEach((line) => {
-      const p = el('p');
-      p.append(linkify(line));
-      body.append(p);
-    });
+    const content = richContent(item.descriptionCell);
+    if (content.childNodes.length) {
+      if (item.label) row.append(el('p', 'footer-disclaimer-label', item.label));
+      body.append(...content.childNodes);
+    } else if (item.label) {
+      body.append(el('p', '', item.label));
+    }
+    if (!body.childNodes.length) return;
     row.append(body);
     wrap.append(row);
   });
@@ -317,8 +376,8 @@ function buildTop(model) {
 function buildBottom(model) {
   if (!model.legal.length && !model.copyright.length) return null;
   const bottom = el('div', 'footer-bottom');
-  const text = el('div', 'footer-bottom-text');
 
+  // the legal links use the whole width of the footer
   if (model.legal.length) {
     const list = el('ul', 'footer-legal');
     model.legal.forEach((item) => {
@@ -326,18 +385,24 @@ function buildBottom(model) {
       li.append(makeLink(item.label, item.href, '', item.newTab));
       list.append(li);
     });
-    text.append(list);
+    bottom.append(list);
   }
+
   // eslint-disable-next-line max-len
   // copyright and badge are one type: an item with an image is a badge, without one it is a text line
   const badgeItems = model.copyright.filter((c) => c.picture);
-  model.copyright.filter((c) => !c.picture).forEach((c) => {
-    const p = el('p', 'footer-copyright');
+  const textItems = model.copyright.filter((c) => !c.picture);
+  if (!textItems.length && !badgeItems.length) return bottom;
+
+  const row = el('div', 'footer-bottom-row');
+  const text = el('div', 'footer-bottom-text');
+  textItems.forEach((c) => {
+    const p = el('p', `footer-copyright is-${c.position}`);
     if (c.href) p.append(makeLink(c.label, c.href, '', c.newTab));
     else p.textContent = c.label;
     text.append(p);
   });
-  bottom.append(text);
+  row.append(text);
 
   if (badgeItems.length) {
     const badges = el('div', 'footer-badges');
@@ -350,8 +415,9 @@ function buildBottom(model) {
       if (b.newTab) { a.target = '_blank'; a.rel = 'noopener noreferrer'; }
       badges.append(a);
     });
-    bottom.append(badges);
+    row.append(badges);
   }
+  bottom.append(row);
   return bottom;
 }
 

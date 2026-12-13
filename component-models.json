@@ -269,7 +269,7 @@
         "name": "label",
         "label": "Display text",
         "value": "",
-        "description": "Disclaimer: bold title (optional). Link, legal link: the text. Copyright: the text line, or the caption of a badge image",
+        "description": "Disclaimer: title shown above the text, e.g. Finance Disclaimer: (optional). Link, legal link: the text. Copyright: the text line, or the caption of a badge image",
         "condition": {
           "and": [
             {
@@ -328,12 +328,12 @@
         }
       },
       {
-        "component": "textarea",
+        "component": "richtext",
         "valueType": "string",
         "name": "description",
         "label": "Description",
         "value": "",
-        "description": "Disclaimer: the text. One paragraph per line. E-mail addresses and URLs inside become links",
+        "description": "Disclaimer: the text. Press Enter for a new paragraph. Bold, links and lists are kept. E-mail addresses and URLs typed as plain text become links",
         "condition": {
           "and": [
             {
@@ -548,6 +548,32 @@
                 "social"
               ]
             }
+          ]
+        }
+      },
+      {
+        "component": "select",
+        "valueType": "string",
+        "name": "position",
+        "label": "Position",
+        "value": "left",
+        "description": "Copyright: show the text under the legal links on the left or on the right",
+        "options": [
+          {
+            "name": "Left",
+            "value": "left"
+          },
+          {
+            "name": "Right",
+            "value": "right"
+          }
+        ],
+        "condition": {
+          "===": [
+            {
+              "var": "type"
+            },
+            "copyright"
           ]
         }
       }
