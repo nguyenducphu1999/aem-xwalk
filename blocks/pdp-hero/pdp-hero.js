@@ -1,5 +1,5 @@
 import {
-  loadProduct, h, renderMedia, renderCta, createCarousel, setAnchor,
+  showHint, loadProduct, h, renderMedia, renderCta, createCarousel, setAnchor,
 } from '../../scripts/pdp-utils.js';
 
 function openLightbox(media) {
@@ -107,7 +107,7 @@ function buildInfo(product) {
 export default async function decorate(block) {
   const { config, product } = await loadProduct(block);
   if (!product) {
-    block.replaceChildren();
+    showHint(block, 'PDP Hero: no product data. Set "Product data (JSON)" on the block or in the page properties.');
     return;
   }
   setAnchor(block, config.anchor);

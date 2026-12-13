@@ -134,3 +134,57 @@
 @media (width < 700px) {
   .pdp-carousel-btn { display: none; }
 }
+
+/* paged carousel pager: ‹ 1 / 2 › */
+.pdp-pager {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  margin-top: 24px;
+}
+
+.pdp-pager[hidden] {
+  display: none;
+}
+
+.pdp-pager .pdp-pager-btn {
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--pdp-text);
+  font-size: 24px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.pdp-pager .pdp-pager-btn:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+
+.pdp-pager .pdp-pager-prev::before {
+  content: '‹';
+}
+
+.pdp-pager .pdp-pager-next::before {
+  content: '›';
+}
+
+.pdp-pager .pdp-pager-status {
+  min-width: 56px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+/* message for authors when a block has nothing to show */
+.pdp-hint {
+  margin: 0;
+  padding: 12px 16px;
+  border: 1px dashed var(--pdp-border);
+  border-radius: 8px;
+  color: var(--pdp-muted);
+  font-size: 0.85rem;
+}

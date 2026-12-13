@@ -123,6 +123,19 @@ export function findSection(product, id) {
   return sections[id] ? { id, ...sections[id] } : null;
 }
 
+/**
+ * Block that cannot render (no product data, unknown section...):
+ * nothing on the live site, a short message for authors in Universal Editor.
+ */
+export function showHint(block, message) {
+  // eslint-disable-next-line no-console
+  console.warn(`[pdp] ${message}`);
+  block.replaceChildren();
+  if (document.documentElement.classList.contains('adobe-ue-edit')) {
+    block.append(h('p', { class: 'pdp-hint', text: message }));
+  }
+}
+
 export function setAnchor(block, id) {
   if (!id) return;
   block.id = id;
@@ -284,4 +297,83 @@ export function createCarousel(slides, { label = 'Carousel', dots = true, onChan
   );
   update(0);
   return { root, go, getIndex: () => current };
+}
+
+/* ------------------------------------------------------------------ */
+/* Paged carousel: several cards per view, "1 / 2" pager underneath    */
+/* ------------------------------------------------------------------ */
+
+export function createPagedCarousel(slides, { label = 'Carousel' } = {}) {
+  const track = h('ul', { class: 'pdp-carousel-track' });
+  slides.forEach((slide, i) => {
+    track.append(h('li', {
+      class: 'pdp-carousel-slide',
+      role: 'group',
+      'aria-roledescription': 'slide',
+      'aria-label': `${i + 1} / ${slides.length}`,
+    }, slide));
+  });
+  const items = [...track.children];
+  const prev = h('button', {
+    class: 'pdp-pager-btn pdp-pager-prev', type: 'button', 'aria-label': 'Previous page',
+  });
+  const next = h('button', {
+    class: 'pdp-pager-btn pdp-pager-next', type: 'button', 'aria-label': 'Next page',
+  });
+  const status = h('span', { class: 'pdp-pager-status', 'aria-live': 'polite' });
+  const pager = h('div', { class: 'pdp-pager' }, prev, status, next);
+  let page = 0;
+
+  const perView = () => {
+    const first = items[0];
+    if (!first || !first.offsetWidth) return 1;
+    const gap = parseFloat(getComputedStyle(track).columnGap) || 0;
+    return Math.max(1, Math.round((track.clientWidth + gap) / (first.offsetWidth + gap)));
+  };
+  const pageCount = () => Math.max(1, Math.ceil(items.length / perView()));
+
+  const render = () => {
+    const total = pageCount();
+    page = Math.min(page, total - 1);
+    status.textContent = `${page + 1} / ${total}`;
+    prev.disabled = page <= 0;
+    next.disabled = page >= total - 1;
+    pager.hidden = total <= 1;
+  };
+
+  const go = (target) => {
+    page = Math.max(0, Math.min(target, pageCount() - 1));
+    const item = items[Math.min(page * perView(), items.length - 1)];
+    track.scrollTo({ left: item.offsetLeft - items[0].offsetLeft, behavior: 'smooth' });
+    render();
+  };
+
+  prev.addEventListener('click', () => go(page - 1));
+  next.addEventListener('click', () => go(page + 1));
+
+  let raf;
+  track.addEventListener('scroll', () => {
+    cancelAnimationFrame(raf);
+    raf = requestAnimationFrame(() => {
+      const atEnd = track.scrollLeft + track.clientWidth >= track.scrollWidth - 2;
+      const left = track.scrollLeft + items[0].offsetLeft;
+      const index = items.reduce((best, item, i) => (
+        Math.abs(item.offsetLeft - left) < Math.abs(items[best].offsetLeft - left) ? i : best
+      ), 0);
+      page = atEnd ? pageCount() - 1 : Math.floor(index / perView());
+      render();
+    });
+  }, { passive: true });
+  new ResizeObserver(render).observe(track);
+
+  const root = h(
+    'div',
+    {
+      class: 'pdp-carousel pdp-paged', role: 'region', 'aria-roledescription': 'carousel', 'aria-label': label,
+    },
+    track,
+    pager,
+  );
+  render();
+  return { root, go };
 }

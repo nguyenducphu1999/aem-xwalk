@@ -1,6 +1,11 @@
 import {
-  loadProduct, findSection, h, renderMedia, renderCta, createCarousel, setAnchor,
+  loadProduct, findSection, h, renderMedia, renderCta, createCarousel, createPagedCarousel,
+  setAnchor, showHint,
 } from '../../scripts/pdp-utils.js';
+
+/* ------------------------------------------------------------------ */
+/* items: tabs | carousel | stack                                      */
+/* ------------------------------------------------------------------ */
 
 function renderItem(item, eager = false) {
   return h(
@@ -18,7 +23,6 @@ function renderItem(item, eager = false) {
   );
 }
 
-/* ---- variant: tabs ------------------------------------------------ */
 function renderTabs(section) {
   const items = section.items || [];
   const tabs = [];
@@ -73,13 +77,11 @@ function renderTabs(section) {
   );
 }
 
-/* ---- variant: carousel -------------------------------------------- */
 function renderCarousel(section) {
   const slides = (section.items || []).map((item, i) => renderItem(item, i === 0));
   return createCarousel(slides, { label: section.title || 'Features' }).root;
 }
 
-/* ---- variant: stack (alternating media/text rows) ----------------- */
 function renderStack(section) {
   return h(
     'div',
@@ -88,91 +90,132 @@ function renderStack(section) {
   );
 }
 
-function renderGallery(section) {
-  const galleries = section?.gallery;
-  return h(
-    'div',
-    { class: 'pdp-stack' },
-    galleries?.title ? h('span', { class: 'pdp-award-title', text: galleries?.title }) : null,
-    (galleries?.items || []).map((item, i) => h('div', { class: `pdp-stack-row${i % 2 ? ' is-reverse' : ''}` }, renderItem(item))),
-  );
-}
-
-function renderAwards(section) {
-  const slides = (section?.awards || []).map((award) => h(
-    'figure',
-    { class: 'pdp-award' },
-    award.badge
-      ? renderMedia(
-        { src: award.badge, alt: award.publisher },
-        { sizes: [{ width: '240' }] },
-      )
-      : null,
-    h(
-      'figcaption',
-      {},
-      h('strong', { class: 'pdp-award-publisher', text: award.publisher }),
-      award.title
-        ? h('span', { class: 'pdp-award-title', text: award.title })
-        : null,
-      award.quote ? h('blockquote', { text: award.quote }) : null,
-    ),
-  ));
-
-  const { root } = createCarousel(slides, { label: 'Awards and reviews' });
-  return h(
-    'div',
-    { class: 'pdp-awards-inner' },
-    root,
-    section.awardsNote
-      ? h('p', { class: 'pdp-awards-note', text: section.awardsNote })
-      : null,
-  );
-}
-
-function renderDisclamer(section) {
-  const disclaimer = section?.disclaimer;
-  if (!disclaimer?.notes?.length) {
-    return null;
-  }
-  return h(
-    'details',
-    { class: 'pdp-disclaimer-details' },
-    h('summary', { text: disclaimer.title || 'Disclaimer' }),
-    h('ul', {}, disclaimer.notes.map((note) => h('li', { text: note }))),
-  );
-}
-
 const VARIANTS = { tabs: renderTabs, carousel: renderCarousel, stack: renderStack };
 
-export default async function decorate(block) {
-  const { config, product } = await loadProduct(block);
-  const section = findSection(product, config.section);
-  if (!section) {
-    // eslint-disable-next-line no-console
-    console.warn(`[pdp-feature] section "${config.section}" not found in product data`);
-    block.replaceChildren();
-    return;
-  }
-  setAnchor(block, config.anchor || section.anchor);
-
-  // block row `variant` (optional) overrides the type declared in the JSON
+/** section title + description, then the items in the chosen layout */
+function renderItems(section, config) {
+  if (!section.items?.length) return null;
   const type = config.variant || section.type || 'stack';
-  const render = VARIANTS[type] || renderStack;
-  block.classList.add(`pdp-feature-${type}`);
-
-  block.replaceChildren(h(
+  const wrap = h(
     'div',
-    { class: 'pdp-feature-inner' },
+    { class: `pdp-items pdp-items-${type}` },
     section.title ? h(
       'div',
       { class: 'pdp-section-head' },
       h('h2', { text: section.title }),
       section.description ? h('p', { text: section.description }) : null,
     ) : null,
-    render(section),
-    renderAwards(section),
-    renderGallery(section),
-    renderDisclamer(section),
-  ));
+    (VARIANTS[type] || renderStack)(section),
+  );
+  return wrap;
+}
+
+/* ------------------------------------------------------------------ */
+/* awards: white cards, paged "1 / 2"                                  */
+/* ------------------------------------------------------------------ */
+
+function renderAward(award) {
+  const heading = award.heading || [award.publisher, award.title].filter(Boolean).join(' – ');
+  const children = [
+    award.badge ? renderMedia({ src: award.badge, alt: '' }, { sizes: [{ width: '400' }] }) : null,
+    h(
+      'div',
+      { class: 'pdp-award-body' },
+      heading ? h('h3', { text: heading }) : null,
+      award.category ? h('p', { class: 'pdp-award-category', text: award.category }) : null,
+      award.quote ? h('p', { class: 'pdp-award-quote', text: `“${award.quote}”` }) : null,
+    ),
+  ];
+  return award.href
+    ? h('a', {
+      class: 'pdp-award', href: award.href, target: '_blank', rel: 'noopener noreferrer',
+    }, children)
+    : h('div', { class: 'pdp-award' }, children);
+}
+
+function renderAwards(section) {
+  if (!section.awards?.length) return null;
+  const { root } = createPagedCarousel(section.awards.map(renderAward), { label: 'Awards and reviews' });
+  return h(
+    'div',
+    { class: 'pdp-awards' },
+    root,
+    section.awardsNote ? h('p', { class: 'pdp-awards-note', text: section.awardsNote }) : null,
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* gallery: centred text, large media underneath, one item after the other */
+/* ------------------------------------------------------------------ */
+
+function renderGallery(section) {
+  const { gallery } = section;
+  if (!gallery?.items?.length) return null;
+  return h(
+    'div',
+    { class: 'pdp-gallery' },
+    gallery.title ? h('h2', { class: 'pdp-gallery-title', text: gallery.title }) : null,
+    gallery.items.map((item) => h(
+      'article',
+      { class: 'pdp-gallery-item' },
+      h(
+        'div',
+        { class: 'pdp-gallery-head' },
+        item.eyebrow ? h('p', { class: 'pdp-gallery-eyebrow', text: item.eyebrow }) : null,
+        h('h3', {}, item.title, item.footnote ? h('sup', { class: 'pdp-footnote', text: item.footnote }) : null),
+        item.description ? h('p', { text: item.description }) : null,
+        item.cta ? renderCta({ variant: 'secondary', ...item.cta }) : null,
+      ),
+      renderMedia(item.media),
+    )),
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* disclaimer: plain notes, always visible. "\n" inside a note = new line */
+/* ------------------------------------------------------------------ */
+
+function renderDisclaimer(section) {
+  const { disclaimer } = section;
+  if (!disclaimer?.notes?.length) return null;
+  return h(
+    'div',
+    { class: 'pdp-disclaimer' },
+    h('p', { class: 'pdp-disclaimer-title', text: disclaimer.title || 'Disclaimer' }),
+    disclaimer.notes.map((note) => h(
+      'p',
+      { class: 'pdp-disclaimer-note' },
+      String(note).split('\n').flatMap((line, i) => (i ? [h('br'), line] : [line])),
+    )),
+  );
+}
+
+// parts are shown in the order of their keys in the JSON
+const PARTS = {
+  items: renderItems,
+  awards: renderAwards,
+  gallery: renderGallery,
+  disclaimer: renderDisclaimer,
+};
+
+export default async function decorate(block) {
+  const { config, product } = await loadProduct(block);
+  const section = findSection(product, config.section);
+  if (!section) {
+    showHint(block, `PDP Feature: section "${config.section || ''}" not found in the product data.`);
+    return;
+  }
+  setAnchor(block, config.anchor || section.anchor || section.id);
+  if (section.type) block.classList.add(`pdp-feature-${config.variant || section.type}`);
+
+  const parts = Object.keys(section)
+    .filter((key) => PARTS[key])
+    .map((key) => PARTS[key](section, config))
+    .filter(Boolean);
+
+  if (!parts.length) {
+    showHint(block, `PDP Feature: section "${section.id}" has no items, awards, gallery or disclaimer.`);
+    return;
+  }
+  block.replaceChildren(h('div', { class: 'pdp-feature-inner' }, parts));
 }

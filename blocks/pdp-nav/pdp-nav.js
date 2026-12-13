@@ -1,4 +1,6 @@
-import { loadProduct, h, setAnchor } from '../../scripts/pdp-utils.js';
+import {
+  showHint, loadProduct, h, setAnchor,
+} from '../../scripts/pdp-utils.js';
 
 const cleanups = new WeakMap();
 
@@ -7,7 +9,7 @@ export default async function decorate(block) {
   const { config, product } = await loadProduct(block);
   const tabs = product?.nav || [];
   if (!tabs.length) {
-    block.replaceChildren();
+    showHint(block, 'PDP Navigation: no "nav" list found in the product data.');
     return;
   }
   setAnchor(block, config.anchor);

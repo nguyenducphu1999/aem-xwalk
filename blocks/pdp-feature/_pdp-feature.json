@@ -27,7 +27,7 @@
           "name": "section",
           "label": "Section ID",
           "value": "",
-          "description": "Id of the entry in \"sections\" of the JSON, e.g. key-features"
+          "description": "Id of the entry in \"sections\" of the JSON, e.g. key-features. The block shows its items, awards, gallery and disclaimer, in the order of the JSON."
         },
         {
           "component": "select",

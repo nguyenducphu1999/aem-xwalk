@@ -1,4 +1,6 @@
-import { loadProduct, h, setAnchor } from '../../scripts/pdp-utils.js';
+import {
+  showHint, loadProduct, h, setAnchor,
+} from '../../scripts/pdp-utils.js';
 
 function renderList(items = []) {
   return h(
@@ -12,7 +14,7 @@ export default async function decorate(block) {
   const { config, product } = await loadProduct(block);
   const specs = product?.specs;
   if (!specs) {
-    block.replaceChildren();
+    showHint(block, 'PDP Specs: no "specs" found in the product data.');
     return;
   }
   setAnchor(block, config.anchor || 'specs');
