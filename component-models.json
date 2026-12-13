@@ -1253,7 +1253,7 @@
     ]
   },
   {
-    "id": "pdp-nav",
+    "id": "pdp-navigation",
     "fields": [
       {
         "component": "text",
